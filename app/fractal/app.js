@@ -2297,6 +2297,11 @@
     el.colourCustom.addEventListener('change', function () { setParentColour(el.colourCustom.value, true); });
     el.colourPicker.addEventListener('keydown', function (event) { if (event.key === 'Escape') { event.stopPropagation(); toggleColourPicker(false); el.parentColour.focus(); } });
     document.addEventListener('pointerdown', function (event) {
+      // A menu keeps focus after a click on the canvas, which cannot take
+      // focus. A typed shortcut would then pick a menu entry: H after Dragon
+      // opened Hexaflake. So a click anywhere else lets go of the menu.
+      var active = document.activeElement;
+      if (active && active.tagName === 'SELECT' && !active.contains(event.target)) active.blur();
       if (!el.colourPicker.hidden && !el.colourPicker.contains(event.target) && !el.parentColour.contains(event.target)) toggleColourPicker(false);
     });
     el.exportFractal.addEventListener('click', exportFractal); el.exportAll.addEventListener('click', exportAll);
