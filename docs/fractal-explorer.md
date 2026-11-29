@@ -396,9 +396,13 @@ gained corners every round: "Something weird" reached 1018 corners at 32
 rounds for no visible change in area. Capped at 16, its area is within 0.1%
 of the true hull. Refining stops at Hull refinement rounds, at the time
 limit, or once no hull's area changes by more than 1 part in 10⁸ for two
-rounds running. On the 21 test fractals, Balanced (30 rounds, 16 corners)
-came within 0.4% of the true area, and Detailed (100 rounds, 24 corners)
-matched it.
+rounds running. A round costs well under a millisecond, so every preset
+allows 1000 rounds and the settle test ends refining. Most of the 23 menu
+fractals settle in 16 to 60 rounds, and the Fern takes 170. Jagged Strike
+never settles at 16 corners, because the cap makes its hull flicker between
+cuts. It runs all 1000 rounds in about 14 ms and lands within 0.12% of the
+true area. Jagged Strike once shipped with 8 rounds, and its hull was 9.5%
+too large.
 
 Andrew's monotone-chain algorithm finds each convex hull. It
 rounds points to 1e-12 first, so float noise cannot sort a corner out of
@@ -470,7 +474,7 @@ copies.
 | Minimum linear scale | 1/1000 | 1/2500 | Unlimited |
 | Frame time | 100 ms | 250 ms | 1,000 ms |
 | Analysis depth | 5 | 7 | 9 |
-| Hull refinement | 10 | 30 | 100 steps |
+| Hull refinement | 1000 | 1000 | 1000 steps |
 | Hull corners | 12 | 16 | 24 |
 
 Maximum copies, Minimum scale and Frame time sit under the presets, in view
@@ -483,8 +487,8 @@ Custom. Selecting a preset restores all eight values.
 
 The selectable ranges are 1 to 500,000 copies, minimum scales from 1/1 to
 1/1,000,000 or Unlimited, frame times from 1 to 2000 ms, Hull refinement
-from 1 to 100 steps (1 to 10, then 12, 15, 20, 25, 30, 40, 50, 60, 80 and
-100), and Hull corners from 3 to 1000 in 30 stops. Iterations run from 0,
+from 1 to 1000 steps (1 to 10, then the round numbers in each decade up to
+1000), and Hull corners from 3 to 1000 in 30 stops. Iterations run from 0,
 the parent alone, to 32.
 
 The view settings travel with a fractal, in its address and in a saved

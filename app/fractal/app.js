@@ -28,9 +28,9 @@
   // Minimum scale runs from 1/1 to 1/1,000,000, then Unlimited (0).
   var SCALE_VALUES = logStops(1000000).map(function (d) { return 1 / d; }).concat([0]);
   var TIME_VALUES = logStops(2000);
-  // Hull refinement runs from 1 to 100 rounds. Hull corners caps the
+  // Hull refinement runs from 1 to 1000 rounds. Hull corners caps the
   // corners on each hull, from 3 to 1000, on a rough log scale.
-  var HULL_STEPS = logStops(100);
+  var HULL_STEPS = logStops(1000);
   var HULL_CORNERS = [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 64, 80, 100, 128, 160, 200, 256, 320, 400, 500, 640, 800, 1000];
   // Grid sizes: Cols, Rows and Per side each run from 2 to 12.
   var GRID_MIN = 2, GRID_MAX = 12;
@@ -42,9 +42,9 @@
   // too: about 30,000 Dragon copies, where 4000 was the old fixed cap.
   var DRAG_COPIES = 200000, DRAG_MS = 12;
   var PRESETS = {
-    fast: { depth: 6, minDepth: 3, maxInstances: 10000, minScale: 1e-3, maxMs: 100, analysisDepth: 5, hullIterations: 10, hullCorners: 12 },
-    balanced: { depth: 7, minDepth: 4, maxInstances: 25000, minScale: 1 / 2500, maxMs: 250, analysisDepth: 7, hullIterations: 30, hullCorners: 16 },
-    detailed: { depth: 10, minDepth: 5, maxInstances: 120000, minScale: 0, maxMs: 1000, analysisDepth: 9, hullIterations: 100, hullCorners: 24 }
+    fast: { depth: 6, minDepth: 3, maxInstances: 10000, minScale: 1e-3, maxMs: 100, analysisDepth: 5, hullIterations: 1000, hullCorners: 12 },
+    balanced: { depth: 7, minDepth: 4, maxInstances: 25000, minScale: 1 / 2500, maxMs: 250, analysisDepth: 7, hullIterations: 1000, hullCorners: 16 },
+    detailed: { depth: 10, minDepth: 5, maxInstances: 120000, minScale: 0, maxMs: 1000, analysisDepth: 9, hullIterations: 1000, hullCorners: 24 }
   };
   var LIMIT_FIELDS = ['minDepth', 'maxInstances', 'minScale', 'maxMs', 'analysisDepth', 'hullIterations', 'hullCorners'];
   // The view settings a fractal saves, and the defaults for one that saved

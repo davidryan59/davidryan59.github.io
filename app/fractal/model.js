@@ -505,7 +505,7 @@
       hulls[letter.id] = frame.map(function (p) { return [p[0] * grow, p[1] * grow]; });
     });
     var areas = {}, still = 0, step;
-    for (step = 0; step < (iterations || 30); step++) {
+    for (step = 0; step < (iterations || 1000); step++) {
       var next = {}, tooLarge = false, settled = true;
       rule.letters.forEach(function (letter) {
         var points = [];
@@ -553,7 +553,7 @@
       // Each copy's centre, the image of the origin.
       samples.push([item.matrix[4], item.matrix[5]]);
     });
-    var hulls = stat.name === 'Converges' ? attractorHulls(rule, options.hullIterations || 30, options.maxMs || 0, options.hullCorners) : null;
+    var hulls = stat.name === 'Converges' ? attractorHulls(rule, options.hullIterations || 1000, options.maxMs || 0, options.hullCorners) : null;
     var limitHull = hulls ? hulls[start] : null;
     var hull = limitHull && limitHull.length ? limitHull : simplifyHull(convexHull(points), options.hullCorners);
     var sim = similarityDimension(rule);
