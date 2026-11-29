@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Fractal Card Proposal</title>
+<!--
+  Proposed share card for the Fractal Explorer, 1200 x 630, for David's
+  review on 2026-11-29: the Dragon preset coloured by order, with the
+  words panel in the style of tools/social-cards/cards.html. Once approved
+  it moves into cards.html and replaces social/fractal.jpg.
+-->
+<style>
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; font-family: Georgia, "Times New Roman", serif; background: #11151b; }
+  canvas { position: absolute; inset: 0; }
+  .panel {
+    position: absolute; left: 44px; top: 50%; transform: translateY(-50%);
+    width: 460px; box-sizing: border-box; padding: 34px 32px 32px; text-align: center;
+    background: rgba(253, 251, 246, 0.95); border-radius: 22px; box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+  }
+  h1 { font-size: 50px; font-weight: normal; line-height: 1.08; color: #1a1a1a; margin: 0; white-space: nowrap; }
+  p { font-size: 24px; line-height: 1.35; color: #55524a; margin: 16px 0 0; white-space: pre-line; }
+  .site { font-size: 30px; color: #1552a1; margin-top: 22px; letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1200" height="630"></canvas>
+<div class="panel"><h1 id="t"></h1><p id="s"></p><div class="site" id="u"></div></div>
+<script>
+(function () {
+  'use strict';
+  var WORDS = { title: 'Fractal Explorer', sub: 'Design beautiful fractal shapes\ninteractively in the web browser', site: 'drbuild.uk/fractal' };
+  document.getElementById('t').textContent = WORDS.title;
+  document.getElementById('s').textContent = WORDS.sub;
+  document.getElementById('u').textContent = WORDS.site;
+
+  // The Dragon preset from app/fractal/presets.js.
+  var MAPS = [[0.5, 0.5, -0.5, 0.5, -0.5, 0], [-0.5, 0.5, -0.5, -0.5, 0.5, 0]];
+  function hsl(h, s, l) {
+    var a = s * Math.min(l, 1 - l);
+    function f(n) { var k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }
+    return [f(0), f(8), f(4)];
+  }
+  var ORDER = []; for (var i = 0; i < 256; i++) ORDER.push(hsl(i / 255 * 225, .78, .56));
+  function sample(n, tiny, each) {
+    for (var s = 0; s < n; s++) {
+      var A = 1, B = 0, C = 0, D = 1, E = 0, F = 0, lo = 0, w = 1, depth = 0;
+      while (true) {
+        var j = Math.random() < 0.5 ? 0 : 1, m = MAPS[j];
+        var a = A * m[0] + C * m[1], b = B * m[0] + D * m[1], c = A * m[2] + C * m[3], d = B * m[2] + D * m[3];
+        E = A * m[4] + C * m[5] + E; F = B * m[4] + D * m[5] + F; A = a; B = b; C = c; D = d;
+        lo += w * j / 2; w /= 2; depth++;
+        if (Math.abs(A) + Math.abs(B) + Math.abs(C) + Math.abs(D) < tiny || depth > 60) break;
+      }
+      each(E, F, lo + w / 2);
+    }
+  }
+  var xs = [], ys = [];
+  sample(20000, 1e-3, function (x, y) { xs.push(x); ys.push(y); });
+  var b = [Math.min.apply(null, xs), Math.max.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, ys)];
+  // The dragon fills the area right of the panel: x 520 to 1170, y 30 to 600.
+  var s = Math.min(650 / (b[1] - b[0]), 570 / (b[3] - b[2]));
+  var cx = 845 - (b[0] + b[1]) / 2 * s, cy = 315 + (b[2] + b[3]) / 2 * s;
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#11151b'; ctx.fillRect(0, 0, 1200, 630);
+  var img = ctx.getImageData(0, 0, 1200, 630), px = img.data;
+  sample(900000, 0.6 / s, function (x, y, frac) {
+    var X = (cx + x * s) | 0, Y = (cy - y * s) | 0;
+    if (X >= 0 && X < 1200 && Y >= 0 && Y < 630) { var o = (Y * 1200 + X) * 4, col = ORDER[Math.min(255, (frac * 256) | 0)]; px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; }
+  });
+  ctx.putImageData(img, 0, 0);
+})();
+</script>
+</body>
+</html>
