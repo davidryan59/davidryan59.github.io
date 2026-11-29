@@ -1,7 +1,7 @@
 /* Renders the Fractal Explorer video from stage.html, silent.
 
-     node tools/fractal-video/render.js                    preview: 640 x 360, 10 fps
-     node tools/fractal-video/render.js --full             1920 x 1080, 30 fps
+     node tools/fractal-video/render.js                    preview: 540 x 360 (3:2), 10 fps
+     node tools/fractal-video/render.js --full             1620 x 1080 (3:2), 30 fps
      node tools/fractal-video/render.js --stills 2,30,50   stills at these seconds
 
    Output goes to renders/: fractal-preview-<version>.mp4 or fractal-<version>.mp4.
@@ -11,7 +11,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { spaw
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('playwright-core')); }
 
-const VERSION = 'v02';
+const VERSION = 'v05';
 const ROOT = path.join(__dirname, '..', '..');
 const RENDERS = path.join(__dirname, 'renders');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
@@ -31,7 +31,7 @@ function serve() {
 (async () => {
   const args = process.argv.slice(2), full = args.includes('--full');
   const stillsAt = args.includes('--stills') ? args[args.indexOf('--stills') + 1].split(',').map(Number) : null;
-  const [W, H, FPS] = full ? [1920, 1080, 30] : [640, 360, 10];
+  const [W, H, FPS] = full ? [1620, 1080, 30] : [540, 360, 10];
   const server = await serve();
   let browser;
   try { browser = await chromium.launch(); } catch (e) { browser = await chromium.launch({ channel: 'chrome' }); }
@@ -52,7 +52,7 @@ function serve() {
     }
     const out = path.join(RENDERS, (full ? 'fractal-' : 'fractal-preview-') + VERSION + '.mp4');
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
-      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', full ? '18' : '23', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-c:v', 'libx264', '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-crf', full ? '18' : '23', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round(total * FPS);
     for (let i = 0; i < n; i++) {
       const buf = await grab(i / FPS);

@@ -11,11 +11,11 @@
 -->
 <style>
   html, body { margin: 0; background: #000; }
-  canvas { display: block; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; margin: auto; }
+  canvas { display: block; width: 100vw; height: 66.67vw; max-height: 100vh; max-width: 150vh; margin: auto; }
 </style>
 </head>
 <body>
-<canvas id="c" width="640" height="360"></canvas>
+<canvas id="c" width="540" height="360"></canvas>
 <script>
 // The stills of F5, F6 and F7, from sequences.json, set before motion-core.js runs.
 var request = new XMLHttpRequest(); request.open('GET', 'sequences.json', false); request.send();
@@ -38,7 +38,7 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
     S3: 'Adding a 7th copy in the middle',
     end1: 'Have a go! What can you design with Fractal Explorer?', end2: 'drbuild.uk/fractal'
   };
-  var APP_STILL = 'renders/app-still-twisted-snowflake.png';
+  var APP_STILL = 'renders/app-still-twisted-snowflake-3x2.png';
 
   // Geometry and colour, as in the storyboard.
   var BG = '#11151b', TRI_H = Math.sqrt(3) / 2;
@@ -127,25 +127,51 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
     }
     return poly;
   }
+  // At most n corners, as the app's Hull corners limit: drop the corner that
+  // removes the least area until n are left. Each copy is drawn a few
+  // pixels across, so the difference never shows.
+  function capCorners(poly, n) {
+    if (!poly) return poly;
+    poly = poly.slice();
+    function area(i) { var k = poly.length, a = poly[(i + k - 1) % k], b = poly[i], c = poly[(i + 1) % k]; return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); }
+    while (poly.length > n) {
+      var best = 0, bestA = Infinity;
+      for (var i = 0; i < poly.length; i++) { var a = area(i); if (a < bestA) { bestA = a; best = i; } }
+      poly.splice(best, 1);
+    }
+    return poly;
+  }
   function solid(maps, cam) {
     maps = maps.filter(function (m) { return Math.abs(m[0] * m[3] - m[1] * m[2]) > 1e-9; });
     if (!maps.length) return;
-    var poly = ruleHull(maps);
+    var poly = capCorners(ruleHull(maps), 24);
     if (!poly || poly.length < 2) return points(maps, cam);
     var xs = poly.map(function (q) { return q[0]; }), ys = poly.map(function (q) { return q[1]; });
     var diam = Math.hypot(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys));
-    var thr = cv.height > 500 ? 2.5 : 1.5, len = maps.length, count = 0, CAP = 250000, paths = [];
+    var thr = cv.height > 500 ? 2.5 : 1.5, len = maps.length, paths = [];
     for (var i = 0; i < 256; i++) paths.push(null);
     function add(M, frac) {
       var b = Math.min(255, Math.max(0, (frac * 256) | 0)), path = paths[b] || (paths[b] = new Path2D());
       poly.forEach(function (q, i) { var p = apply(M, q), X = cam.x + p[0] * cam.s, Y = cam.y - p[1] * cam.s; i ? path.lineTo(X, Y) : path.moveTo(X, Y); });
       path.closePath();
     }
-    (function rec(M, lo, w, depth) {
-      var size = Math.sqrt((M[0] * M[0] + M[1] * M[1] + M[2] * M[2] + M[3] * M[3]) / 2) * diam * cam.s;
-      if (size < thr || depth > 40 || count > CAP) { count++; add(M, lo + w / 2); return; }
-      for (var j = 0; j < len; j++) rec(compose(M, maps[j]), lo + w * j / len, w / len, depth + 1);
-    })([1, 0, 0, 1, 0, 0], 0, 1, 0);
+    // Split the largest copy first, as the app does, until every copy is
+    // under the threshold or the copy limit is reached. A stretched copy
+    // that barely shrinks one way then cannot run away.
+    var CAP = cv.height > 500 ? 120000 : 30000, heap = [];
+    function sizeOf(M) { return norm(M) * diam * cam.s; }
+    function push(it) { heap.push(it); var i = heap.length - 1; while (i > 0) { var j = (i - 1) >> 1; if (heap[j].size >= it.size) break; heap[i] = heap[j]; i = j; } heap[i] = it; }
+    function pop() {
+      var top = heap[0], last = heap.pop();
+      if (heap.length) { var i = 0, n = heap.length; while (true) { var l = 2 * i + 1, r = l + 1, m = i; if (l < n && heap[l].size > (m === i ? last.size : heap[m].size)) m = l; if (r < n && heap[r].size > (m === i ? last.size : heap[m].size)) m = r; if (m === i) break; heap[i] = heap[m]; i = m; } heap[i] = last; }
+      return top;
+    }
+    push({ M: [1, 0, 0, 1, 0, 0], lo: 0, w: 1, size: sizeOf([1, 0, 0, 1, 0, 0]) });
+    while (heap.length && heap[0].size > thr && heap.length + len <= CAP) {
+      var it = pop();
+      for (var j = 0; j < len; j++) { var M = compose(it.M, maps[j]); push({ M: M, lo: it.lo + it.w * j / len, w: it.w / len, size: sizeOf(M) }); }
+    }
+    heap.forEach(function (it) { add(it.M, it.lo + it.w / 2); });
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cv.width, cv.height * 0.8); ctx.clip();
     ctx.lineJoin = 'round'; ctx.lineWidth = cv.height > 500 ? 1.2 : 0.8;
     paths.forEach(function (path, b) { if (!path) return; var c = 'rgb(' + ORDER[b].join(',') + ')'; ctx.fillStyle = c; ctx.strokeStyle = c; ctx.fill(path); ctx.stroke(path); });
@@ -178,7 +204,8 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
     for (var i = 0; i < 60; i++) { var d = (lo + hi) / 2, s = scales.reduce(function (a, r) { return a + Math.pow(r, d); }, 0); if (s > 1) lo = d; else hi = d; }
     return (lo + hi) / 2;
   }
-  // Opener: David's rule of 17.16, each copy growing about its own anchor.
+  // Opener: David's rule of 17.16. Since v04 it shows only the final
+  // Sierpinski square, zooming from 3/4 size to full size over 1 s (David, 2026-11-29).
   function opener(u) {
     var e = ease(u);
     function g(s0) { return s0 * Math.pow(0.5 / s0, e); }
@@ -186,21 +213,19 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
     return [[a, 0, 0, a, -0.5 * (1 - a), -0.5 * (1 - a)], [c, 0, 0, c, 0, 0.5 * (1 - c)], [-a, 0, 0, a, 0.5 * (1 - a), -0.5 * (1 - a)]];
   }
 
-  // Text.
-  function wrap(str, maxW) {
-    var lines = [];
-    String(str).split('\n').forEach(function (para) {
-      var line = '';
-      para.split(/\s+/).filter(Boolean).forEach(function (w) { var t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
-      if (line) lines.push(line);
-    });
-    return lines;
+  // Text. Lines break only where the text has a line break. A line too
+  // wide for 95% of the frame shrinks the font until it fits (David, 2026-11-29).
+  function fitFont(lines, size, family) {
+    ctx.font = size + 'px ' + family;
+    var widest = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    if (widest > cv.width * 0.95) { size = Math.floor(size * cv.width * 0.95 / widest); ctx.font = size + 'px ' + family; }
+    return size;
   }
   function caption(str, title) {
-    var W = cv.width, H = cv.height, fs = Math.round(H * (title ? 0.068 : 0.05));
+    var W = cv.width, H = cv.height, lines = String(str).split('\n');
     ctx.fillStyle = 'rgba(10,12,16,.55)'; ctx.fillRect(0, H * 0.8, W, H * 0.2);
-    ctx.font = fs + (title ? 'px Georgia, "Times New Roman", serif' : 'px -apple-system, Helvetica, Arial, sans-serif');
-    var lines = wrap(str, W * 0.9), lh = fs * 1.25, y0 = H * 0.9 - (lines.length - 1) * lh / 2;
+    var fs = fitFont(lines, Math.round(H * (title ? 0.068 : 0.05)), title ? 'Georgia, "Times New Roman", serif' : '-apple-system, Helvetica, Arial, sans-serif');
+    var lh = fs * 1.25, y0 = H * 0.9 - (lines.length - 1) * lh / 2;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     lines.forEach(function (l, i) { ctx.fillStyle = title && i ? '#e9a24c' : '#ece7dc'; ctx.fillText(l, W / 2, y0 + i * lh); });
   }
@@ -219,9 +244,10 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
       caption(TEXT[id]);
     } };
   }
-  var GROW = [[1.5, 0, 0], [3, 1 / 3, 0], [1, 1 / 3, 0], [3, 0.4207, 30], [1.5, 0.4207, 30], [3, 0, 30], [1, 0, 30]];
+  // Twice the speed of v02 (David, 2026-11-29).
+  var GROW = [[0.75, 0, 0], [1.5, 1 / 3, 0], [0.5, 1 / 3, 0], [1.5, 0.4207, 30], [0.75, 0.4207, 30], [1.5, 0, 30], [0.5, 0, 30]];
   var SCENES = [
-    { secs: 4, draw: function (t) { solid(opener((t - 0.5) / 3), camBox(SQ_BOX)); caption(TEXT.title + (TEXT.subtitle ? '\n' + TEXT.subtitle : ''), true); } },
+    { secs: 1, draw: function (t) { var k = 0.75 + 0.25 * ease(t); solid(opener(1), camBox(SQ_BOX.map(function (v) { return v / k; }))); caption(TEXT.title + (TEXT.subtitle ? '\n' + TEXT.subtitle : ''), true); } },
     motionScene('F5'), motionScene('F6'), motionScene('F7'),
     { secs: 1.9, pre: true, draw: function (t) {
       var times = [0.2, 0.1, 0.1, 0.1, 0.1, 0.1], n = 0, acc = 0;
@@ -237,7 +263,7 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
       if (t > 1.5) { ctx.globalAlpha = Math.min(1, (t - 1.5) / 0.3); ctx.fillStyle = BG; ctx.fillRect(0, 0, cv.width, cv.height * 0.8); solid(HOLES, cam); ctx.globalAlpha = 1; }
       caption(TEXT.S2);
     } },
-    { secs: 14, post: true, draw: function (t) {
+    { secs: 7, post: true, draw: function (t) {
       var scale = 0, deg = 0, acc = 0, prev = [0, 0];
       for (var i = 0; i < GROW.length; i++) {
         var g = GROW[i];
@@ -255,14 +281,14 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
       var W = cv.width, H = cv.height;
       ctx.fillStyle = 'rgba(10,12,16,.82)'; ctx.fillRect(0, H * 0.76, W, H * 0.24);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ece7dc'; ctx.font = Math.round(H * 0.048) + 'px -apple-system, Helvetica, Arial, sans-serif'; ctx.fillText(TEXT.end1, W / 2, H * 0.83);
-      ctx.fillStyle = '#e9a24c'; ctx.font = '600 ' + Math.round(H * 0.07) + 'px -apple-system, Helvetica, Arial, sans-serif'; ctx.fillText(TEXT.end2, W / 2, H * 0.92);
+      ctx.fillStyle = '#ece7dc'; fitFont([TEXT.end1], Math.round(H * 0.048), '-apple-system, Helvetica, Arial, sans-serif'); ctx.fillText(TEXT.end1, W / 2, H * 0.83);
+      ctx.fillStyle = '#e9a24c'; fitFont([TEXT.end2], Math.round(H * 0.07), '-apple-system, Helvetica, Arial, sans-serif'); ctx.font = '600 ' + ctx.font; ctx.fillText(TEXT.end2, W / 2, H * 0.92);
       if (t > 3.2) { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, (t - 3.2) / 0.8) + ')'; ctx.fillRect(0, 0, W, H); }
     } }
   ];
-  // Between shots (David, 2026-11-29): hold 0.25 s, fade out 0.5 s, fade in
-  // 0.5 s, hold 0.25 s. pre is the fade in and hold, post the hold and fade out.
-  var FADE = 0.5, HOLD = 0.25;
+  // Between shots (David, 2026-11-29): hold 0.75 s, fade out 0.5 s, fade in
+  // 0.5 s, hold 0.75 s. pre is the fade in and hold, post the hold and fade out.
+  var FADE = 0.5, HOLD = 0.75;
   SCENES.forEach(function (s) { s.pre = s.pre ? FADE + HOLD : 0; s.post = s.post ? HOLD + FADE : 0; s.len = s.pre + s.secs + s.post; });
   var TOTAL = SCENES.reduce(function (a, s) { return a + s.len; }, 0);
 
