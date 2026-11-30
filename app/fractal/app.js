@@ -51,7 +51,7 @@
   // none. Shape draws each copy as its parent's hull or as its frame.
   // Numbers shows or hides each copy's parent number in the views.
   // Style sets how copies fill (see drawBatch); Solid is the default.
-  var VIEW_DEFAULTS = { snapGrid: false, showHull: true, shape: 'hull', numbers: false, style: 'solid' };
+  var VIEW_DEFAULTS = { snapGrid: true, showHull: true, shape: 'hull', numbers: false, style: 'solid' };
   // Snap each preset onto the slider stops, so a preset always matches a stop.
   Object.keys(PRESETS).forEach(function (key) {
     var preset = PRESETS[key];
@@ -297,14 +297,14 @@
   function pasteLimits() {
     var limits = readCopiedLimits(); if (!limits) return;
     state.limits = sanitiseLimits(limits); state.preset = matchingPreset();
-    updateAnalysis(); syncLimitControls(); renderReadouts(); renderIterations(); renderMain(); saveAddress();
+    updateAnalysis(); syncLimitControls(); renderReadouts(); renderEditor(); renderIterations(); renderMain(); saveAddress();
     notice('Pasted the calculation limits.');
   }
 
   function applyPreset(name) {
     if (!PRESETS[name]) return;
     state.depth = PRESETS[name].depth; state.limits = sanitiseLimits(PRESETS[name]); state.preset = name;
-    updateAnalysis(); syncControls(); renderReadouts(); renderMain(); saveAddress();
+    updateAnalysis(); syncControls(); renderReadouts(); renderEditor(); renderMain(); saveAddress();
   }
 
   function setCustom() { state.preset = matchingPreset(); }
@@ -587,9 +587,11 @@
     }
   }
 
+  // The hull is a short dash in the theme's hull colour: cream in dark
+  // theme, ink in light theme. The main view and the editor share it.
   function drawHull(ctx, hull, view) {
     if (!hull || hull.length < 2) return;
-    path(ctx, hull.map(view.point, view)); ctx.strokeStyle = '#f5f0dc'; ctx.lineWidth = 1.3; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
+    path(ctx, hull.map(view.point, view)); ctx.strokeStyle = css('--hull'); ctx.lineWidth = 1.3; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
   }
 
   function renderIterations() {
@@ -598,7 +600,7 @@
     var shapes = copyShapes();
     document.querySelectorAll('#iteration-strip canvas').forEach(function (canvas) {
       var level = Number(canvas.dataset.level), info = prepareCanvas(canvas);
-      info.ctx.fillStyle = '#11151b'; info.ctx.fillRect(0, 0, info.width, info.height);
+      info.ctx.fillStyle = css('--strip-cell'); info.ctx.fillRect(0, 0, info.width, info.height);
       // expand keeps unsplit parents at the copy cap, so a big rule still shows whole.
       var instances = level ? M.expand(state.rule, state.currentLetter, level, { maxInstances: 12000, maxMs: 0 }) : [{ letter: state.currentLetter, matrix: M.identity() }];
       if (!instances.length) return;
@@ -671,7 +673,7 @@
     var info = prepareCanvas(el.limit), ctx = info.ctx;
     ctx.fillStyle = css('--stage'); ctx.fillRect(0, 0, info.width, info.height);
     if (!currentLetter().children.length) {
-      ctx.fillStyle = '#89939d'; ctx.textAlign = 'center'; ctx.font = '14px ' + MARK_FONT;
+      ctx.fillStyle = css('--s-faint'); ctx.textAlign = 'center'; ctx.font = '14px ' + MARK_FONT;
       ctx.fillText('Parent ' + label(state.currentLetter) + ' has no children yet.', info.width / 2, info.height / 2);
       el.instanceCount.textContent = ''; return;
     }
@@ -695,8 +697,16 @@
     el.instanceCount.textContent = count(instances.length) + (instances.length === 1 ? ' copy' : ' copies') + (reason ? ' · ' + reason : '');
   }
 
+  // The hull the editor draws, or null. It hides while a child is dragged,
+  // because the hull is out of date until the drag ends.
+  function editorHull() {
+    var a = state.analysis;
+    return state.showHull && !state.editorDrag && a && a.status.name === 'Converges' && a.hull && a.hull.length >= 2 ? a.hull : null;
+  }
+
   function editorBounds() {
     var points = M.framePolygon(state.rule.frame).slice();
+    var hull = editorHull(); if (hull) hull.forEach(function (p) { points.push(p); });
     currentLetter().children.forEach(function (child) {
       M.transformedFrame(state.rule.frame, child.matrix).forEach(function (p) { points.push(p); });
     });
@@ -718,13 +728,15 @@
     var view = state.editorDrag && state.editorView ? state.editorView : makeView(info.width, info.height, cam ? cam.bounds : editorBounds(), editorInset(), cam); state.editorView = view;
     el.editorFit.disabled = !cam;
     var parent = M.framePolygon(state.rule.frame).map(view.point, view);
-    path(ctx, parent); ctx.strokeStyle = css('--muted'); ctx.lineWidth = 1.2; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
+    // The frame is a long grey dash, so it reads apart from the hull's short dash.
+    path(ctx, parent); ctx.strokeStyle = css('--muted'); ctx.lineWidth = 1.2; ctx.setLineDash([14, 6]); ctx.stroke(); ctx.setLineDash([]);
     // The grid always shows. Snap corners only decides whether corners snap to it.
     drawSnapGrid(ctx, view, info.width, info.height);
     currentLetter().children.forEach(function (child, index) {
       var selected = child.id === state.selectedId, item = { letter: child.letter, matrix: child.matrix, path: index.toString(36) };
-      drawInstance(ctx, item, view, { letterThreshold: 5, lineWidth: selected ? 2.6 : 1.2, stroke: selected ? '#ffffff' : itemColour(item), alpha: selected ? 1 : .83, childName: childName(index) });
+      drawInstance(ctx, item, view, { letterThreshold: 5, lineWidth: selected ? 2.6 : 1.2, stroke: selected ? css('--ink') : itemColour(item), alpha: selected ? 1 : .83, childName: childName(index) });
     });
+    var hull = editorHull(); if (hull) drawHull(ctx, hull, view);
     // Handles go on top of every child, so a covered child can still be resized.
     var chosen = selectedChild();
     if (chosen) drawHandles(ctx, chosen, view);
@@ -2354,7 +2366,7 @@
         read(); label(); setCustom(); document.querySelectorAll('[data-preset]').forEach(function (button) { button.classList.toggle('active', button.dataset.preset === state.preset); });
       });
       control.addEventListener('change', function () {
-        if (analysis) { updateAnalysis(); renderReadouts(); }
+        if (analysis) { updateAnalysis(); renderReadouts(); renderEditor(); }
         renderMain(); saveAddress();
       });
     }
@@ -2385,7 +2397,7 @@
     el.limit.addEventListener('wheel', function (event) { var rect = el.limit.getBoundingClientRect(); zoom(Math.exp(-event.deltaY * .001), event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2); event.preventDefault(); }, { passive: false });
     el.zoomIn.addEventListener('click', function () { zoom(1.25); }); el.zoomOut.addEventListener('click', function () { zoom(.8); });
     el.homeView.addEventListener('click', function () { state.camera = { zoom: 1, x: 0, y: 0 }; renderMain(); saveAddress(); });
-    el.toggleHull.addEventListener('click', function () { state.showHull = !state.showHull; el.toggleHull.setAttribute('aria-pressed', state.showHull); renderMain(); saveAddress(); });
+    el.toggleHull.addEventListener('click', function () { state.showHull = !state.showHull; el.toggleHull.setAttribute('aria-pressed', state.showHull); renderEditor(); renderMain(); saveAddress(); });
     el.copyLink.addEventListener('click', function () { navigator.clipboard.writeText(location.href).then(function () { notice('Link copied.'); }, function () { notice('Copy the address from your browser.'); }); });
     el.fullscreen.addEventListener('click', function () { var doc = document, target = document.documentElement; var request = target.requestFullscreen || target.webkitRequestFullscreen; if (request) Promise.resolve(request.call(target)).catch(function () {}); el.fullscreen.blur(); });
     // Keys. Digits 1 to 9 and 0 (for 10) set a child's parent; Shift with a

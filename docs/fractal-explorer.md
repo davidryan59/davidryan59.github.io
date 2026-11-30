@@ -83,7 +83,12 @@ in Node. `tools/fractal/browser-check.js` checks the main interactions.
 
 ## Editing
 
-The editor draws child frames over a dashed parent. Drag
+The editor draws child frames over the parent's frame, a long grey dash.
+With the hull on, the editor also draws the parent's hull in the main
+view's short dash. The hull is cream in dark theme and ink in light theme,
+in both views. The strip, the main view and its panels follow the theme too:
+light in light theme, dark in dark theme. The hull
+hides while a child is dragged and returns when the drag ends. Drag
 inside a child to move it. A moved child sticks on each axis by itself: its
 corners' x values stick to any x within 6 pixels, and likewise y. The
 targets are the parent's corners, the other children's corners and, with
@@ -495,7 +500,7 @@ The view settings travel with a fractal, in its address and in a saved
 fractal: Snap corners, the hull outline, Shape, Numbers, Style and every
 calculation limit. Only the camera stays behind, so a saved fractal opens
 at home. A fractal saved without them opens with the defaults: Snap
-corners off, the hull outline on, Shape Hull, Numbers hidden, Style Solid and the
+corners on, the hull outline on, Shape Hull, Numbers hidden, Style Solid and the
 Balanced limits. Copy and Paste, beside the Calculation limits heading,
 move the limits between fractals. Copy keeps them in the browser under
 `fractal-limits-copy`, so they survive a reload. Paste sets every limit
