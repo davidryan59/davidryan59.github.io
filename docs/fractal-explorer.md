@@ -79,7 +79,13 @@ orientation. The rule format is version 3, and the app reads no other.
 
 The pure model is in `app/fractal/model.js`. The browser controller and canvas
 views are in `app/fractal/app.js`. `tools/fractal/check.js` runs model checks
-in Node. `tools/fractal/browser-check.js` checks the main interactions.
+in Node. `tools/fractal/browser-check.js` is a short browser check, about 40
+checks in 15 seconds: the drag geometry of every handle on every frame, the
+grid fill, the saved and address formats, the phone fit and a clean console.
+It leaves labels, tooltips and button wiring to the eye. Run it once at the
+end of a piece of work, against the file directly:
+`CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tools/fractal/browser-check.js "file://$PWD/app/fractal/index.html"`.
+Add a check only for tricky geometry or maths, or for a bug that came back.
 
 ## Editing
 
