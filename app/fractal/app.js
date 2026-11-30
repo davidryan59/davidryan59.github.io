@@ -51,7 +51,7 @@
   // none. Shape draws each copy as its parent's hull or as its frame.
   // Numbers shows or hides each copy's parent number in the views.
   // Style sets how copies fill (see drawBatch); Solid is the default.
-  var VIEW_DEFAULTS = { snapGrid: true, showHull: true, shape: 'hull', numbers: false, style: 'solid' };
+  var VIEW_DEFAULTS = { showHull: true, shape: 'hull', numbers: false, style: 'solid' };
   // Snap each preset onto the slider stops, so a preset always matches a stop.
   Object.keys(PRESETS).forEach(function (key) {
     var preset = PRESETS[key];
@@ -64,7 +64,7 @@
     // currentLetter is the parent being edited, and also the one the views draw.
     // focus says what Backspace and Cmd+D act on: a 'child' or the 'parent'.
     rule: M.clone(demos[DEFAULT_DEMO]), demo: DEFAULT_DEMO, currentLetter: 'p1', selectedId: null, focus: 'child',
-    brush: M.identity(), newLetter: null, snapGrid: VIEW_DEFAULTS.snapGrid, editorCamera: null,
+    brush: M.identity(), newLetter: null, editorCamera: null,
     depth: 7, showHull: true, camera: { zoom: 1, x: 0, y: 0 }, dragging: false,
     limits: Object.assign({}, PRESETS.balanced), preset: 'balanced', colourMode: null,
     shape: VIEW_DEFAULTS.shape, numbers: VIEW_DEFAULTS.numbers, style: VIEW_DEFAULTS.style,
@@ -240,15 +240,14 @@
   }
 
   // The view settings travel with a fractal, in its address and its save:
-  // snap, hull outline, shape, numbers, style and the calculation limits. A
+  // hull outline, shape, numbers, style and the calculation limits. A
   // fractal that saved none opens with the defaults.
   function viewSettings() {
-    return { snap: state.snapGrid, hull: state.showHull, shape: state.shape, numbers: state.numbers, style: state.style, limits: sanitiseLimits(state.limits) };
+    return { hull: state.showHull, shape: state.shape, numbers: state.numbers, style: state.style, limits: sanitiseLimits(state.limits) };
   }
   function viewFrom(saved) {
     saved = saved || {};
     return {
-      snap: typeof saved.snap === 'boolean' ? saved.snap : VIEW_DEFAULTS.snapGrid,
       hull: typeof saved.hull === 'boolean' ? saved.hull : VIEW_DEFAULTS.showHull,
       shape: saved.shape === 'frame' || saved.shape === 'hull' ? saved.shape : VIEW_DEFAULTS.shape,
       numbers: typeof saved.numbers === 'boolean' ? saved.numbers : VIEW_DEFAULTS.numbers,
@@ -258,12 +257,12 @@
   }
   function readView(saved) {
     var view = viewFrom(saved);
-    state.snapGrid = view.snap; state.showHull = view.hull; state.shape = view.shape;
+    state.showHull = view.hull; state.shape = view.shape;
     state.numbers = view.numbers; state.style = view.style; state.limits = view.limits;
     state.preset = matchingPreset();
   }
   function defaultView() {
-    return state.snapGrid === VIEW_DEFAULTS.snapGrid && state.showHull === VIEW_DEFAULTS.showHull &&
+    return state.showHull === VIEW_DEFAULTS.showHull &&
       state.shape === VIEW_DEFAULTS.shape && state.numbers === VIEW_DEFAULTS.numbers && state.style === VIEW_DEFAULTS.style;
   }
 
@@ -282,7 +281,7 @@
     var settings = DEMO_SETTINGS[state.demo], view = viewSettings(), expected = viewFrom(settings);
     var level = settings.level == null ? PRESETS.balanced.depth : settings.level;
     return state.depth === level && state.colourMode === readColourMode(settings.colourMode) &&
-      ['snap', 'hull', 'shape', 'numbers', 'style'].every(function (field) { return view[field] === expected[field]; }) &&
+      ['hull', 'shape', 'numbers', 'style'].every(function (field) { return view[field] === expected[field]; }) &&
       LIMIT_FIELDS.every(function (field) { return view.limits[field] === expected.limits[field]; });
   }
 
@@ -766,7 +765,7 @@
     var parent = M.framePolygon(state.rule.frame).map(view.point, view);
     // The frame is a long grey dash, so it reads apart from the hull's short dash.
     path(ctx, parent); ctx.strokeStyle = css('--muted'); ctx.lineWidth = 1.2; ctx.setLineDash([14, 6]); ctx.stroke(); ctx.setLineDash([]);
-    // The grid always shows. Snap corners only decides whether corners snap to it.
+    // The grid always shows, and every drag snaps to it unless Cmd is held.
     drawSnapGrid(ctx, view, info.width, info.height);
     currentLetter().children.forEach(function (child, index) {
       var selected = child.id === state.selectedId, item = { letter: child.letter, matrix: child.matrix, path: index.toString(36) };
@@ -1204,7 +1203,6 @@
         button.classList.toggle('active', n === pair[1]); button.setAttribute('aria-pressed', n === pair[1] ? 'true' : 'false');
       });
     });
-    el.toggleSnap.checked = !!state.snapGrid;
     var turns = frameInfo().turns, all = 2 * turns;
     var how = ' Each child copies a random parent and takes a random orientation inside its outline. Click: any of the ' + all + ' orientations. Shift-click: turns only, ' + turns + ' orientations, so a flipped child stays flipped. Option-click: reset every child to its own parent, upright and unmirrored. Each child\'s parent lock and Direction limit what changes.';
     el.randomiseAll.title = 'Randomise every child of every parent (D; Shift+D turns only; Option+D resets).' + how;
@@ -1488,7 +1486,7 @@
   }
 
   // + adds a child with the number and orientation shown in the preview.
-  // It fills one grid cell, with Snap corners on or off: the first free
+  // It fills one grid cell: the first free
   // cell in the order gridCells gives. A cell that points the other way
   // gives the child a half turn. A duplicate keeps its original's size.
   var HALF_TURN = [-1, 0, 0, -1, 0, 0];
@@ -1894,12 +1892,6 @@
   // A linear map about a point, in whichever coordinates the point is in.
   function about(l, p) { return [l[0], l[1], l[2], l[3], p[0] - l[0] * p[0] - l[2] * p[1], p[1] - l[1] * p[0] - l[3] * p[1]]; }
   function clampScale(s) { return Math.abs(s) < .02 ? (s < 0 ? -.02 : .02) : s; }
-  var SIMPLE_RATIOS = [1/4, 1/3, 1/2, 2/3, 3/4, 1, 4/3, 3/2, 2, 3, 4];
-  function snapRatio(ratio) {
-    SIMPLE_RATIOS.forEach(function (candidate) { if (Math.abs(ratio / candidate - 1) < .025) ratio = candidate; });
-    return ratio;
-  }
-  function signedRatio(ratio) { return ratio < 0 ? -snapRatio(-ratio) : snapRatio(ratio); }
 
   // An edge drag picks stretch or skew from its first few pixels: across
   // the edge stretches, along it skews. dx and dy are in pixels, so the
@@ -1926,10 +1918,33 @@
     return [m0, m1, m2, m3, w[0][0] - m0 * p[0][0] - m2 * p[0][1], w[0][1] - m1 * p[0][0] - m3 * p[0][1]];
   }
 
-  // The new map for a drag, from the pointer's place in the editor. With
-  // free set, a turn snaps to 15 degrees and a scale to simple ratios.
-  function dragMatrix(drag, point, free, shift, alt) {
+  // Drag keys. Every handle reads the same three, held at any time during a
+  // drag: Cmd (Ctrl on Windows) frees the drag, so nothing snaps or holds and
+  // a handle follows the pointer exactly; Shift keeps the proportions; Alt
+  // works about the child's centre.
+  function dragKeys(event) { return { free: !!(event.metaKey || event.ctrlKey), shift: !!event.shiftKey, alt: !!event.altKey }; }
+  var NO_KEYS = { free: false, shift: false, alt: false };
+
+  // An even scale by the part of the drag along the line from pivot W to
+  // the handle's corner C. With alt the pivot is the centre, so the scale
+  // stays positive; otherwise it may pass the pivot, which flips the child.
+  function evenScale(m0, C, W, point, alt) {
+    var w = [C[0] - W[0], C[1] - W[1]], even = dot(w, [point[0] - W[0], point[1] - W[1]]) / dot(w, w);
+    even = alt ? Math.max(.02, even) : clampScale(even);
+    return M.compose(about([even, 0, 0, even], W), m0);
+  }
+  // The middle of the frame's edge opposite edge k, or opposite corner k
+  // on a triangle, in the frame's own coordinates.
+  function oppositeMiddle(local, k, vertex) {
+    var n = local.length, a = vertex ? local[(k + 1) % 3] : local[(k + n / 2) % n], b = vertex ? local[(k + 2) % 3] : local[(k + n / 2 + 1) % n];
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  }
+
+  // The new map for a drag, from the pointer's place in the editor and the
+  // drag keys held.
+  function dragMatrix(drag, point, keys) {
     var m0 = drag.matrix, h = drag.handle, local = M.framePolygon(state.rule.frame), n = local.length, job = drag.job;
+    var free = keys.free, shift = keys.shift, alt = keys.alt;
     if (job === 'move') { var t = m0.slice(); t[4] += point[0] - drag.start[0]; t[5] += point[1] - drag.start[1]; return t; }
     // The child's centre: the origin of its own frame, and (m₁₃, m₂₃) here.
     var c = [m0[4], m0[5]];
@@ -1939,44 +1954,34 @@
       var angle = Math.atan2(point[1] - c[1], point[0] - c[0]) - Math.atan2(from[1] - c[1], from[0] - c[0]);
       // Sticky angles: a square holds at 0, 90, 180 and 270 degrees, a
       // triangle (upright or upside down) and a hexagon at every 60,
-      // within 4 degrees.
-      // Every 15 degrees holds more lightly, within 2.
-      var base = Math.atan2(m0[1], m0[0]), target = base + angle;
-      var strong = frameUi().sticky * Math.PI / 180, light = Math.PI / 12;
-      var held = Math.round(target / strong) * strong, near15 = Math.round(target / light) * light;
-      if (Math.abs(target - held) < 4 * Math.PI / 180) angle = held - base;
-      else if (Math.abs(target - near15) < 2 * Math.PI / 180) angle = near15 - base;
+      // within 4 degrees. Every 15 degrees holds more lightly, within 2.
+      // Cmd turns freely.
+      if (!free) {
+        var base = Math.atan2(m0[1], m0[0]), target = base + angle;
+        var strong = frameUi().sticky * Math.PI / 180, light = Math.PI / 12;
+        var held = Math.round(target / strong) * strong, near15 = Math.round(target / light) * light;
+        if (Math.abs(target - held) < 4 * Math.PI / 180) angle = held - base;
+        else if (Math.abs(target - near15) < 2 * Math.PI / 180) angle = near15 - base;
+      }
       var co = Math.cos(angle), si = Math.sin(angle);
       return M.compose(about([co, si, -si, co], c), m0);
     }
     if (job === 'corner') {
-      // A square corner. The opposite corner holds still and the dragged
-      // corner follows the pointer, so each edge keeps its direction.
-      // Shift scales evenly about the opposite corner. Alt pivots on the
-      // centre: alone it scales evenly, and with Shift it stretches both
-      // ways. Past the pivot a side turns negative, which flips the child.
+      // A square corner. The pivot holds still: the opposite corner, or the
+      // centre with Alt. The dragged corner follows the pointer, so each
+      // edge keeps its direction. Shift scales evenly about the pivot.
+      // Past the pivot a side turns negative, which flips the child.
       var qc = local[h.index], pivot = alt ? [0, 0] : local[(h.index + 2) % 4];
-      if (alt !== shift) {
-        var C = M.apply(m0, qc), W = M.apply(m0, pivot), w = [C[0] - W[0], C[1] - W[1]];
-        var even = dot(w, [point[0] - W[0], point[1] - W[1]]) / dot(w, w);
-        even = alt ? Math.max(.02, even) : clampScale(even);
-        if (free) even = signedRatio(even);
-        return M.compose(about([even, 0, 0, even], W), m0);
-      }
+      if (shift) return evenScale(m0, M.apply(m0, qc), M.apply(m0, pivot), point, alt);
       var uc = M.apply(invert(m0), point);
       var ax = clampScale((uc[0] - pivot[0]) / (qc[0] - pivot[0])), ay = clampScale((uc[1] - pivot[1]) / (qc[1] - pivot[1]));
-      if (free) { ax = signedRatio(ax); ay = signedRatio(ay); }
       return M.compose(m0, about([ax, 0, 0, ay], pivot));
     }
     if (job === 'scale') {
       // A hexagon corner scales evenly about the opposite corner (Alt: the
       // centre). Only the part of the drag along the line from the pivot
       // counts. Past the opposite corner the scale turns negative, a half turn.
-      var Cs = M.apply(m0, local[h.index]), Ws = alt ? c : M.apply(m0, local[(h.index + n / 2) % n]), ws = [Cs[0] - Ws[0], Cs[1] - Ws[1]];
-      var es = dot(ws, [point[0] - Ws[0], point[1] - Ws[1]]) / dot(ws, ws);
-      es = alt ? Math.max(.02, es) : clampScale(es);
-      if (free) es = signedRatio(es);
-      return M.compose(about([es, 0, 0, es], Ws), m0);
+      return evenScale(m0, M.apply(m0, local[h.index]), alt ? c : M.apply(m0, local[(h.index + n / 2) % n]), point, alt);
     }
     if (job === 'resize') {
       // A triangle edge resizes evenly about the opposite corner (Alt: the
@@ -1985,54 +1990,61 @@
       var Wr = alt ? c : M.apply(m0, local[(h.index + 2) % 3]), nr = [A0[1] - B0[1], B0[0] - A0[0]];
       var r = dot([point[0] - Wr[0], point[1] - Wr[1]], nr) / dot([A0[0] - Wr[0], A0[1] - Wr[1]], nr);
       r = alt ? Math.max(.02, r) : clampScale(r);
-      if (free) r = signedRatio(r);
       return M.compose(about([r, 0, 0, r], Wr), m0);
     }
     if (job === 'vstretch' || job === 'vskew') {
-      // A triangle corner moves and the other two hold. Across the opposite
-      // edge stretches and along it skews; Shift frees the corner. Past
-      // the opposite edge the height turns negative, which flips the child.
+      // A triangle corner. Shift scales evenly about the middle of the
+      // opposite edge, and Alt about the centre. Otherwise the corner moves
+      // and the other two hold: across the opposite edge stretches and
+      // along it skews, and Cmd frees the corner to do both. Past the
+      // opposite edge the height turns negative, which flips the child.
+      if (shift || alt) return evenScale(m0, M.apply(m0, local[h.index]), alt ? c : M.apply(m0, oppositeMiddle(local, h.index, true)), point, alt);
       var corners0 = local.map(function (p) { return M.apply(m0, p); }), kv = h.index;
       var F1 = corners0[(kv + 1) % 3], F2 = corners0[(kv + 2) % 3], Cv = corners0[kv];
       var fe = [F2[0] - F1[0], F2[1] - F1[1]], fl = Math.hypot(fe[0], fe[1]); fe = [fe[0] / fl, fe[1] / fl];
-      var fn = [-fe[1], fe[0]], base = [(F1[0] + F2[0]) / 2, (F1[1] + F2[1]) / 2];
-      var height = dot([Cv[0] - base[0], Cv[1] - base[1]], fn);
-      var across = dot([point[0] - base[0], point[1] - base[1]], fn), side = dot([point[0] - base[0], point[1] - base[1]], fe);
-      if (!shift && job === 'vstretch') side = dot([Cv[0] - base[0], Cv[1] - base[1]], fe);
-      if (!shift && job === 'vskew') across = height;
+      var fn = [-fe[1], fe[0]], mid3 = [(F1[0] + F2[0]) / 2, (F1[1] + F2[1]) / 2];
+      var height = dot([Cv[0] - mid3[0], Cv[1] - mid3[1]], fn);
+      var across = dot([point[0] - mid3[0], point[1] - mid3[1]], fn), side = dot([point[0] - mid3[0], point[1] - mid3[1]], fe);
+      if (!free && job === 'vstretch') side = dot([Cv[0] - mid3[0], Cv[1] - mid3[1]], fe);
+      if (!free && job === 'vskew') across = height;
       var tall = clampScale(across / height);
-      if (free && (shift || job === 'vstretch')) tall = signedRatio(tall);
       // Square above the middle of the opposite edge is sticky within 6
       // pixels: the triangle is isosceles there.
-      if ((shift || job === 'vskew') && Math.abs(side) * (state.editorView ? state.editorView.scale : 100) < 6) side = 0;
-      corners0[kv] = [base[0] + fn[0] * tall * height + fe[0] * side, base[1] + fn[1] * tall * height + fe[1] * side];
+      if (!free && job === 'vskew' && Math.abs(side) * (state.editorView ? state.editorView.scale : 100) < 6) side = 0;
+      corners0[kv] = [mid3[0] + fn[0] * tall * height + fe[0] * side, mid3[1] + fn[1] * tall * height + fe[1] * side];
       return mapFrom(local, corners0);
     }
     // Square and hexagon edges. The fixed line is the opposite edge, which
-    // is parallel. d runs from it to this edge's middle, and e runs along
-    // the edge.
-    var k = h.index, uu = M.apply(invert(m0), point), o0 = local[(k + n / 2) % n], o1 = local[(k + n / 2 + 1) % n];
+    // is parallel, or with Alt the line through the centre, so both sides
+    // move. d runs from it to this edge's middle, and e runs along the edge.
+    var k = h.index, uu = M.apply(invert(m0), point);
     var p0 = local[k], p1 = local[(k + 1) % n], mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
-    var fixed = [(o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2];
+    var fixed = alt ? [0, 0] : oppositeMiddle(local, k, false);
     var dvec = [mid[0] - fixed[0], mid[1] - fixed[1]], len = Math.hypot(dvec[0], dvec[1]), dn = [dvec[0] / len, dvec[1] / len];
     var en = [p1[0] - p0[0], p1[1] - p0[1]], elen = Math.hypot(en[0], en[1]); en = [en[0] / elen, en[1] / elen];
-    // Shift frees the edge: it stretches and skews at once, and the
-    // opposite edge still stays put.
     var rel = [uu[0] - fixed[0], uu[1] - fixed[1]], ratio = 1, sk = 0;
-    if (job === 'stretch' || shift) {
-      // Stretch one way: only the distance from the fixed line changes.
-      ratio = clampScale(dot(rel, dn) / len);
-      if (free) ratio = snapRatio(ratio);
+    // Shift scales evenly about the fixed line's middle.
+    if (shift) {
+      var whole = clampScale(dot(rel, dn) / len);
+      if (alt) whole = Math.max(.02, whole);
+      return M.compose(m0, about([whole, 0, 0, whole], fixed));
     }
-    if (job === 'skew' || shift) {
+    // Cmd frees the edge: it stretches and skews at once.
+    if (job === 'stretch' || free) {
+      // Stretch: only the distance from the fixed line changes.
+      ratio = clampScale(dot(rel, dn) / len);
+    }
+    if (job === 'skew' || free) {
       // Skew: the edge slides along itself; the fixed line stays put.
       sk = dot([uu[0] - mid[0], uu[1] - mid[1]], en) / len;
       // Zero skew is sticky. It is where the dragged edge stands square to
       // the line from the fixed side's middle: the child's sides meet at
       // right angles again. The pull reaches 6 pixels on screen.
-      var A = [m0[0], m0[1], m0[2], m0[3]], Ad = [A[0] * dvec[0] + A[2] * dvec[1], A[1] * dvec[0] + A[3] * dvec[1]], Ae = [A[0] * en[0] + A[2] * en[1], A[1] * en[0] + A[3] * en[1]];
-      var ae2 = dot(Ae, Ae), square = -ratio * dot(Ad, Ae) / (len * ae2), pixels = len * Math.sqrt(ae2) * (state.editorView ? state.editorView.scale : 100);
-      if (Math.abs(sk - square) * pixels < 6) sk = square;
+      if (!free) {
+        var A = [m0[0], m0[1], m0[2], m0[3]], Ad = [A[0] * dvec[0] + A[2] * dvec[1], A[1] * dvec[0] + A[3] * dvec[1]], Ae = [A[0] * en[0] + A[2] * en[1], A[1] * en[0] + A[3] * en[1]];
+        var ae2 = dot(Ae, Ae), square = -ratio * dot(Ad, Ae) / (len * ae2), pixels = len * Math.sqrt(ae2) * (state.editorView ? state.editorView.scale : 100);
+        if (Math.abs(sk - square) * pixels < 6) sk = square;
+      }
     }
     // The map adds (ratio − 1) dn dnᵀ for the stretch and sk en dnᵀ for the skew.
     var f = ratio - 1, l = [1 + f * dn[0] * dn[0] + sk * en[0] * dn[0], f * dn[1] * dn[0] + sk * en[1] * dn[0],
@@ -2128,28 +2140,26 @@
   }
   // A triangle corner on one job moves along a line: across its opposite
   // edge for a stretch, along it for a skew.
-  function snapVertex(drag, m, shift, alt) {
+  function snapVertex(drag, m, keys) {
     var p = M.transformedFrame(state.rule.frame, m), k = drag.handle.index, a = p[(k + 1) % 3], b = p[(k + 2) % 3];
     var v = drag.job === 'vskew' ? [b[0] - a[0], b[1] - a[1]] : [a[1] - b[1], b[0] - a[0]];
     var t = snapAlong(p[k], v, p[k], false);
     if (t == null) return m;
-    var snapped = dragMatrix(drag, [p[k][0] + v[0] * t, p[k][1] + v[1] * t], false, shift, alt);
+    var snapped = dragMatrix(drag, [p[k][0] + v[0] * t, p[k][1] + v[1] * t], keys);
     return flat(snapped) ? m : snapped;
   }
   // A moved child sticks on each axis by itself. Its corners' x values
   // stick to any x within SNAP_REACH pixels, and likewise y: the parent's
-  // corners, the other children's corners and, with Snap corners on, the
-  // grid lines. So a child lined up with an edge slides along that edge
-  // while the hand wobbles across it. Alt moves it freely.
+  // corners, the other children's corners and the grid lines. So a child
+  // lined up with an edge slides along that edge while the hand wobbles
+  // across it. Cmd moves it freely.
   function snapMove(drag, m) {
     var frame = state.rule.frame, view = state.editorView, mine = M.transformedFrame(frame, m), targets = [[], []];
     function add(p) { targets[0].push(p[0]); targets[1].push(p[1]); }
     M.framePolygon(frame).forEach(add);
     currentLetter().children.forEach(function (child) { if (child !== drag.child) M.transformedFrame(frame, child.matrix).forEach(add); });
-    if (state.snapGrid) {
-      var lattice = snapLattice();
-      mine.forEach(function (c) { add(lattice.near(c)); });
-    }
+    var lattice = snapLattice();
+    mine.forEach(function (c) { add(lattice.near(c)); });
     var out = m.slice();
     [0, 1].forEach(function (axis) {
       var best = null, reach = SNAP_REACH / view.scale;
@@ -2160,14 +2170,20 @@
     });
     return out;
   }
-  function snapToGrid(drag, point, m, shift, alt) {
-    if (!state.snapGrid || drag.job === 'rotate') return m;
-    if (drag.job === 'resize') return snapScale(drag, m, alt ? [m[4], m[5]] : M.apply(m, M.framePolygon(state.rule.frame)[(drag.handle.index + 2) % 3]));
-    if ((drag.job === 'vstretch' || drag.job === 'vskew') && !shift) return snapVertex(drag, m, shift, alt);
-    if (drag.job === 'corner' && alt !== shift)
-      return snapScale(drag, m, alt ? [m[4], m[5]] : M.apply(m, M.framePolygon(state.rule.frame)[(drag.handle.index + 2) % 4]));
-    if (drag.job === 'scale')
-      return snapScale(drag, m, alt ? [m[4], m[5]] : M.apply(m, M.framePolygon(state.rule.frame)[(drag.handle.index + 3) % 6]));
+  // Cmd turns every snap off. Shift and Alt pick the pivot that an even
+  // scale snaps about.
+  function snapToGrid(drag, point, m, keys) {
+    if (keys.free || drag.job === 'rotate') return m;
+    var local = M.framePolygon(state.rule.frame), k = drag.handle.index, job = drag.job, centre = [m[4], m[5]];
+    function at(p) { return M.apply(m, p); }
+    if (job === 'resize') return snapScale(drag, m, keys.alt ? centre : at(local[(k + 2) % 3]));
+    if (job === 'scale') return snapScale(drag, m, keys.alt ? centre : at(local[(k + local.length / 2) % local.length]));
+    if (job === 'vstretch' || job === 'vskew') {
+      if (keys.shift || keys.alt) return snapScale(drag, m, keys.alt ? centre : at(oppositeMiddle(local, k, true)));
+      return snapVertex(drag, m, keys);
+    }
+    if (job === 'corner' && keys.shift) return snapScale(drag, m, keys.alt ? centre : at(local[(k + 2) % 4]));
+    if ((job === 'stretch' || job === 'skew') && keys.shift) return snapScale(drag, m, keys.alt ? centre : at(oppositeMiddle(local, k, false)));
     var lattice = snapLattice(), view = state.editorView, corners = M.transformedFrame(state.rule.frame, m);
     var which = movingCorners(drag, corners.length) || corners.map(function (_, i) { return i; });
     var best = null, bestDistance = SNAP_REACH;
@@ -2177,10 +2193,18 @@
       if (d < bestDistance) { best = [g[0] - c[0], g[1] - c[1]]; bestDistance = d; }
     });
     if (!best) return m;
-    var snapped = dragMatrix(drag, [point[0] + best[0], point[1] + best[1]], false, shift, alt);
+    var snapped = dragMatrix(drag, [point[0] + best[0], point[1] + best[1]], keys);
     return flat(snapped) ? m : snapped;
   }
 
+  // The drag redraws from the last pointer place and the keys held, so a
+  // key pressed or let go mid-drag takes effect without moving the pointer.
+  function applyDrag(drag) {
+    var keys = drag.keys || NO_KEYS, m = dragMatrix(drag, drag.point, keys);
+    m = drag.job === 'move' ? (keys.free ? m : snapMove(drag, m)) : snapToGrid(drag, drag.point, m, keys);
+    if (!m.every(Number.isFinite) || Math.abs(M.determinant(m)) < 1e-9) return;
+    drag.moved = true; drag.child.matrix = m; markEdited(); scheduleDragFrame();
+  }
   function moveEditorPointer(event) {
     if (movePan(event)) return;
     var drag = state.editorDrag; if (!drag || drag.pointer !== event.pointerId) return;
@@ -2189,10 +2213,14 @@
       if (Math.hypot(dx, dy) < JOB_PIXELS) return;
       drag.job = drag.handle.type === 'vertex' ? vertexJob(drag, dx, dy) : edgeJob(drag, dx, dy);
     }
-    var point = editorPoint(event), m = dragMatrix(drag, point, !state.snapGrid, event.shiftKey, event.altKey);
-    m = drag.job === 'move' ? (event.altKey ? m : snapMove(drag, m)) : snapToGrid(drag, point, m, event.shiftKey, event.altKey);
-    if (!m.every(Number.isFinite) || Math.abs(M.determinant(m)) < 1e-9) return;
-    drag.moved = true; drag.child.matrix = m; markEdited(); scheduleDragFrame(); event.preventDefault();
+    drag.point = editorPoint(event); drag.keys = dragKeys(event);
+    applyDrag(drag); event.preventDefault();
+  }
+  // A drag key pressed or let go mid-drag. It returns true when it acted.
+  function dragKeyChange(event) {
+    var drag = state.editorDrag;
+    if (!drag || !drag.point || !drag.job || ['Meta', 'Control', 'Shift', 'Alt'].indexOf(event.key) < 0) return false;
+    drag.keys = dragKeys(event); applyDrag(drag); return true;
   }
 
   // A mouse can send pointer moves faster than the screen redraws. Each
@@ -2368,7 +2396,6 @@
     gridButtons(el.gridCols, function (cols) { setGrid(snapGridSize().rows, cols); });
     gridButtons(el.gridSide, function (side) { state.rule.grid.side = side; });
     el.frameShape.querySelectorAll('[data-frame]').forEach(function (button) { button.addEventListener('click', function () { setFrame(button.dataset.frame); }); });
-    el.toggleSnap.addEventListener('change', function () { state.snapGrid = el.toggleSnap.checked; renderEditor(); saveAddress(); });
     el.editorZoomIn.addEventListener('click', function () { zoomEditor(1.25); });
     el.editorZoomOut.addEventListener('click', function () { zoomEditor(.8); });
     el.editorFit.addEventListener('click', fitEditor);
@@ -2440,7 +2467,9 @@
     // digit shows that parent. R and T rotate left and right, H and V flip,
     // Backspace or Delete removes, Cmd+D duplicates, Escape deselects. N adds
     // a child, P adds a parent, and D rolls the dice for every parent.
+    document.addEventListener('keyup', dragKeyChange);
     document.addEventListener('keydown', function (event) {
+      if (dragKeyChange(event)) return;
       // Cmd+Z or Ctrl+Z undoes; adding Shift, or Ctrl+Y, redoes. A text box
       // keeps its own undo while it has focus.
       if (el.editDialog.open) return;
@@ -2491,7 +2520,7 @@
   }
 
   function collectElements() {
-    ['demo','rule-name','letter-tabs','add-letter','duplicate-letter','remove-letter','undo','redo','divider-left','divider-right','rule-editor','selection-heading','selection-name','brush-preview','rotate-left','rotate-right','flip-h','flip-v','add-child','duplicate-child','randomise-parent','remove-child','randomise-all','child-letters','save-name','save-fractal','library-list','library-empty','export-fractal','export-all','import-fractal','import-file','numbers-head','numbers-body','edit-dialog','edit-form','edit-title','edit-fields','limit','grid-rows','grid-cols','grid-side','frame-shape','cols-field','rows-field','side-field','toggle-snap','editor-zoom-in','editor-zoom-out','editor-fit','divider-editor','editor-wrap','colour-mode','palette-label','parent-colour','colour-picker','colour-swatches','colour-custom','colour-default','dimension-label','depth','depth-value','toggle-menu','toggle-popover','min-depth','min-depth-value','max-copies','max-copies-value','min-scale','min-scale-value','max-time','max-time-value','analysis-depth','analysis-depth-value','hull-iterations','hull-iterations-value','hull-cap','hull-cap-value','copy-limits','paste-limits','shape-mode','numbers-mode','style-mode','toggle-strip','divider-strip','iteration-panel','palette-key','zoom-out','zoom-in','home-view','toggle-hull','notice','instance-count','status-badge','status-detail','dimension','dimension-value','box-dimension','overlap','hull-corners','hull-area','explanation-text','copy-link','fullscreen'].forEach(function (id) {
+    ['demo','rule-name','letter-tabs','add-letter','duplicate-letter','remove-letter','undo','redo','divider-left','divider-right','rule-editor','selection-heading','selection-name','brush-preview','rotate-left','rotate-right','flip-h','flip-v','add-child','duplicate-child','randomise-parent','remove-child','randomise-all','child-letters','save-name','save-fractal','library-list','library-empty','export-fractal','export-all','import-fractal','import-file','numbers-head','numbers-body','edit-dialog','edit-form','edit-title','edit-fields','limit','grid-rows','grid-cols','grid-side','frame-shape','cols-field','rows-field','side-field','editor-zoom-in','editor-zoom-out','editor-fit','divider-editor','editor-wrap','colour-mode','palette-label','parent-colour','colour-picker','colour-swatches','colour-custom','colour-default','dimension-label','depth','depth-value','toggle-menu','toggle-popover','min-depth','min-depth-value','max-copies','max-copies-value','min-scale','min-scale-value','max-time','max-time-value','analysis-depth','analysis-depth-value','hull-iterations','hull-iterations-value','hull-cap','hull-cap-value','copy-limits','paste-limits','shape-mode','numbers-mode','style-mode','toggle-strip','divider-strip','iteration-panel','palette-key','zoom-out','zoom-in','home-view','toggle-hull','notice','instance-count','status-badge','status-detail','dimension','dimension-value','box-dimension','overlap','hull-corners','hull-area','explanation-text','copy-link','fullscreen'].forEach(function (id) {
       var key = id.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); }); el[key] = $(id);
     });
   }

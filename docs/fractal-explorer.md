@@ -14,7 +14,7 @@ convex hull, and likely overlap. The complete rule lives in the address.
 - [x] Draw levels zero to four and a deeper limit view.
 - [x] Report convergence, dimension, box count, convex hull, and overlap.
 - [x] Move, turn, scale, flip, stretch, and skew children.
-- [x] Show a grid of 2 to 12 columns and rows, and snap corners to it on request.
+- [x] Show a grid of 2 to 12 columns and rows, and snap every drag to it.
 - [x] Switch the frame between square and triangle, with a triangular snap grid.
 - [x] Keep each frame shape's facts in one table, and add a hexagon frame on
       the triangular snap grid, with the Hexaflake preset.
@@ -93,9 +93,9 @@ numbers on solid copies turn white. A saved colour stays as chosen. The hull
 hides while a child is dragged and returns when the drag ends. Drag
 inside a child to move it. A moved child sticks on each axis by itself: its
 corners' x values stick to any x within 6 pixels, and likewise y. The
-targets are the parent's corners, the other children's corners and, with
-Snap corners on, the grid lines. So a child lined up with an edge slides
-along it while the hand wobbles across it. Alt moves it freely. The selected child's handles sit in its own
+targets are the parent's corners, the other children's corners and the
+grid lines. So a child lined up with an edge slides along it while the hand
+wobbles across it. The selected child's handles sit in its own
 frame, so they turn and flip with it. Each corner has a knob, each edge has
 a bar-shaped handle at its middle, and a turn knob with a circular arrow
 stands on a 20-pixel stalk: above the middle of a square's top edge, below
@@ -105,17 +105,25 @@ or a hexagon: every 60°), and at other 15° steps within 2°. A hexagon's
 stalk stands above its top edge, as a square's does. The editor leaves a 24-pixel
 inset round the frame, so the stalk stays in view.
 
+Three drag keys work the same on every handle, and each takes effect the
+moment it is pressed or let go, mid-drag. Cmd (Ctrl on Windows) frees the
+drag: nothing snaps or holds, so no grid, no sticky edges, no sticky angles
+and no zero-skew or isosceles hold, and an edge or a triangle corner
+stretches and skews at once. Shift keeps the proportions: the handle scales
+the child evenly about its pivot. Alt works about the child's centre. On touch, with no keys, every drag
+snaps. The editor's tooltip names the three keys.
+
 On a square, a corner drag moves that corner and holds the opposite one, so
 each edge keeps its direction and a 1 by 1 child grows to 2 by 1 or 2 by 2
-on the grid. Shift scales evenly about the opposite corner. Alt scales evenly
-about the centre, and Alt with Shift stretches both ways about the centre.
+on the grid. Shift scales evenly about the opposite corner. Alt stretches
+both ways about the centre, and Alt with Shift scales evenly about it.
 Past the opposite corner a side turns negative, which flips the child. The
 first 4 pixels of an edge drag pick its job, which then holds: across the
 edge stretches one way, with the opposite edge fixed, and along the edge
 skews it. Zero skew holds within 6 pixels: the point where the dragged edge
 stands square to the line from the fixed side, so the child's corners are
-right angles again. Shift frees the edge, so it stretches and skews at once,
-and the opposite edge still stays put.
+right angles again. Shift scales evenly about the middle of the opposite
+edge, and Alt moves the opposite edge too, about the centre.
 
 On a hexagon, a corner drag scales evenly about the opposite corner, and Alt
 scales evenly about the centre. Past the opposite corner the scale turns
@@ -124,14 +132,13 @@ is parallel and stays put, across the edge stretches, and along it skews.
 
 On a triangle the two jobs swap places. A corner drag holds the other two
 corners. Its first 4 pixels pick its job, which then holds: across the
-opposite edge stretches, and along it skews. Shift frees the corner, so it
-goes straight to any grid point. The point square above the middle of the
+opposite edge stretches, and along it skews. Shift scales evenly about the
+middle of the opposite edge, and Alt about the centre. The point square above the middle of the
 opposite edge holds within 6 pixels, where the triangle is isosceles. Past
 the opposite edge the height turns negative, which flips the child. An edge
 drag resizes the child evenly about the opposite corner, so per side 1
 grows to per side 2; only the part of the drag across the edge counts. Alt
-resizes about the centre instead. With Snap corners off, a corner drag, a
-stretch or a resize holds at simple ratios such as 1/2 and 3/2.
+resizes about the centre instead.
 
 Together the handles reach every affine map: move, turn,
 scale, stretch and skew. The knobs catch the pointer within 11 pixels and
@@ -154,8 +161,8 @@ Shift+Backspace, removes every child of the current parent as one undo step,
 and the tooltip says so. A plain click with no child selected only shows a
 notice.
 
-The editor always draws the grid across its canvas. Snap corners, in Options,
-decides only whether corners snap to it. The grid follows the frame: Cols by
+The editor always draws the grid across its canvas, and every drag snaps to
+it unless Cmd is held. The grid follows the frame: Cols by
 Rows on a square, and Per side on a triangle or hexagon, which cuts each side
 into that many pieces. The hexagon's lattice is the triangle's, placed so its
 centre and corners are lattice points. Each is a row of 11 buttons, 2 to 12, narrow enough to fit across Options. The triangular
@@ -172,8 +179,7 @@ lands on a flat child, one less than 4 pixels across at its narrowest; the
 child follows the pointer there instead. During a drag the editor and the
 main view keep their scale, and refit on release.
 
-The + button adds a child one grid cell in size, with Snap corners on or
-off: 1/Cols by 1/Rows on a square, and 1/Per side on a triangle. It takes
+The + button adds a child one grid cell in size: 1/Cols by 1/Rows on a square, and 1/Per side on a triangle. It takes
 the first free cell in the order `gridCells()` gives. Inside the frame, the
 bottom row fills first, left to right, then the next row up. A triangle with
 k pieces per side has k(k + 1)/2 cells that point the same way as the
@@ -499,10 +505,10 @@ from 1 to 1000 steps (1 to 10, then the round numbers in each decade up to
 the parent alone, to 32.
 
 The view settings travel with a fractal, in its address and in a saved
-fractal: Snap corners, the hull outline, Shape, Numbers, Style and every
+fractal: the hull outline, Shape, Numbers, Style and every
 calculation limit. Only the camera stays behind, so a saved fractal opens
-at home. A fractal saved without them opens with the defaults: Snap
-corners on, the hull outline on, Shape Hull, Numbers hidden, Style Solid and the
+at home. A fractal saved without them opens with the defaults: the
+hull outline on, Shape Hull, Numbers hidden, Style Solid and the
 Balanced limits. Copy and Paste, beside the Calculation limits heading,
 move the limits between fractals. Copy keeps them in the browser under
 `fractal-limits-copy`, so they survive a reload. Paste sets every limit

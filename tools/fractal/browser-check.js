@@ -128,7 +128,6 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   await page.click('[data-colour="top"]');
   check((await page.url()).includes('#rule='), 'the colour mode goes in the address');
   await page.click('[data-colour="order"]');
-  check(!(await page.locator('#toggle-snap').isChecked()), 'Snap corners is off by default');
   await page.click('#toggle-menu');
 
   // Drag between two editor points, in frame units.
@@ -138,11 +137,13 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
     await page.mouse.move(a[0] + offset[0], a[1] + offset[1]);
     if (options && options.shift) await page.keyboard.down('Shift');
     if (options && options.alt) await page.keyboard.down('Alt');
+    if (options && options.free) await page.keyboard.down('Meta');
     await page.mouse.down();
     await page.mouse.move(b[0], b[1], { steps: 8 });
     await page.mouse.up();
     if (options && options.shift) await page.keyboard.up('Shift');
     if (options && options.alt) await page.keyboard.up('Alt');
+    if (options && options.free) await page.keyboard.up('Meta');
     await page.waitForTimeout(50);
   }
   const cellsOf = async () => (await mapRows()).rows[0].map(text => text.replace('−', '-'));
@@ -205,10 +206,11 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   cells = await cellsOf();
   check(near(cells[3], -0.125) && near(cells[4], 0.125) && near(cells[5], 0.75) && near(cells[6], 0), 'Shift on a corner scales by 3/2 about the opposite corner: ' + cells.join(' '));
   await page.click('#undo');
-  // Alt scales about the centre, as the old scale corner did.
+  // Alt works about the centre: the corner follows the pointer and the
+  // opposite corner moves the other way.
   await drag([0, 0], [0.125, -0.125], { alt: true });
   cells = await cellsOf();
-  check(near(cells[3], -0.25) && near(cells[4], 0.25) && near(cells[5], 0.75) && near(cells[6], 0), 'Alt on a corner scales by 3/2 about the centre: ' + cells.join(' '));
+  check(near(cells[3], -0.25) && near(cells[4], 0.25) && near(cells[5], 0.75) && near(cells[6], 0), 'Alt on a corner stretches by 3/2 about the centre: ' + cells.join(' '));
   await page.click('#undo');
   // Past the opposite corner the width turns negative, which flips the
   // child: it now spans x from −0.75 to −0.5.
@@ -256,13 +258,34 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   cells = await cellsOf();
   check(near(cells[3], 0.5) && Math.abs(Number(cells[4])) > 0.1 && near(cells[6], 0.5), 'along the edge skews: ' + cells.join(' '));
   await page.click('#undo');
-  // Shift frees the edge: the right edge's middle follows the pointer to
+  // Cmd frees the edge: the right edge's middle follows the pointer to
   // (0.25, 0.1), so the child stretches by 3/2 and skews at once, and the
   // left edge stays put.
-  await drag([0, 0.25], [0.25, 0.1], { shift: true });
+  await drag([0, 0.25], [0.25, 0.1], { free: true });
   cells = await cellsOf();
   check(near(cells[3], 0.75) && near(cells[4], -0.15) && near(cells[5], 0) && near(cells[6], 0.5) && near(cells[7], -0.125) && near(cells[8], 0.175),
-    'Shift on an edge stretches and skews at once: ' + cells.join(' '));
+    'Cmd on an edge stretches and skews at once: ' + cells.join(' '));
+  await page.click('#undo');
+  // Shift on an edge keeps the proportions: 3/2 the size about the middle
+  // of the left edge, at (−0.5, 0.25).
+  await drag([0, 0.25], [0.25, 0.25], { shift: true });
+  cells = await cellsOf();
+  // An even scale shows as position, scale and angle.
+  check(near(cells[3], -0.125) && near(cells[4], 0.25) && near(cells[5], 0.75) && near(cells[6], 0),
+    'Shift on an edge scales evenly about the opposite edge: ' + cells.join(' '));
+  await page.click('#undo');
+  // Cmd pressed mid-drag frees the drag at once, with no pointer move. The
+  // same drag snaps the corner to the grid point (0.5, 0) without it.
+  const freeFrom = await editorPoint([0, 0]), freeTo = await editorPoint([0.496, -0.004]);
+  await drag([0, 0], [0.496, -0.004]);
+  const snappedRow = await firstRow();
+  await page.click('#undo');
+  await page.mouse.move(freeFrom[0], freeFrom[1]); await page.mouse.down();
+  await page.mouse.move(freeTo[0], freeTo[1], { steps: 8 });
+  await page.keyboard.down('Meta'); await page.waitForTimeout(50);
+  await page.mouse.up(); await page.keyboard.up('Meta'); await page.waitForTimeout(50);
+  const freeRow = await firstRow();
+  check(snappedRow.includes('1.000') && !freeRow.includes('1.000'), 'Cmd pressed mid-drag lets a snapped corner go: ' + snappedRow + ' then ' + freeRow);
   await page.click('#undo');
   // Zero skew is sticky: a skew dragged back to within a few pixels of
   // square lands on square exactly.
@@ -447,11 +470,10 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   console.log('Switched frames on the gasket.');
 
 
-  // With Snap corners on, + fills one grid cell: the first free one that
-  // matches the preview, upright or upside down.
+  // + fills one grid cell: the first free one that matches the preview,
+  // upright or upside down.
   await openExample('gasket');
   await page.click('#toggle-menu');
-  if (!(await page.locator('#toggle-snap').isChecked())) await page.check('#toggle-snap');
   await page.click('#grid-side button:text-is("2")');
   await page.click('#toggle-menu');
   await page.click('#flip-v');
@@ -464,16 +486,12 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   console.log('Added children one grid cell in size.');
 
   // + fills an empty parent from the bottom left, along the row, then up,
-  // with Snap corners off too. Once the frame is full, it goes outside,
-  // nearest the frame first.
+  // Once the frame is full, it goes outside, nearest the frame first.
   const centres = async () => (await mapRows()).matrices.map(m => [m[4], m[5]].map(v => Math.round(v * 1000) / 1000 + 0).join(','));
   await openExample('sieve');
-  await page.click('#toggle-menu');
-  if (await page.locator('#toggle-snap').isChecked()) await page.uncheck('#toggle-snap');
-  await page.click('#toggle-menu');
   await page.click('#add-letter');
   for (let i = 0; i < 5; i++) await page.click('#add-child');
-  equal((await centres()).slice(0, 4).join(' '), '-0.25,-0.25 0.25,-0.25 -0.25,0.25 0.25,0.25', '+ fills the 2 by 2 grid from the bottom left, Snap corners off');
+  equal((await centres()).slice(0, 4).join(' '), '-0.25,-0.25 0.25,-0.25 -0.25,0.25 0.25,0.25', '+ fills the 2 by 2 grid from the bottom left');
   check((await centres())[4].split(',').map(Number).some(v => Math.abs(v) > 0.5), 'with the frame full, + goes just outside it: ' + (await centres())[4]);
   equal((await mapRows()).matrices[0][0], 0.5, 'a new child is one grid cell in size');
   // Shift-click on Remove clears every child of the parent as one step.
@@ -630,7 +648,6 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   equal(await page.locator('#numbers-mode .active').textContent(), 'Hide', 'an old save opens with Numbers hidden');
   equal(await page.locator('#style-mode .active').textContent(), 'Solid', 'an old save opens with Style Solid');
   equal(await page.locator('[data-preset].active').textContent(), 'Balanced', 'an old save opens with the Balanced limits');
-  check(!(await page.locator('#toggle-snap').isChecked()), 'an old save opens with Snap corners off');
   await page.click('#toggle-menu');
   await page.evaluate(() => { localStorage.removeItem('fractal-library'); localStorage.removeItem('fractal-limits-copy'); });
   console.log('Saved the view settings with a fractal.');
@@ -673,11 +690,11 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   equal(await page.locator('#status-badge').textContent(), 'Empty', 'a parent with no children reads Empty');
   check((await page.url()).includes('#rule='), 'an edit encodes the rule');
 
-  // With Snap corners on, a skew lands exactly on a grid corner. A child 3
+  // A skew lands exactly on a grid corner. A child 3
   // cells by 2 on a 4 by 4 grid has its right edge lifted one cell.
   {
     const rule = { version: 3, frame: 'square', grid: { rows: 4, cols: 4, side: 2 }, letters: [{ id: 'p1', children: [{ id: 'a', letter: 'p1', matrix: [0.75, 0, 0, 0.5, -0.125, -0.25] }] }] };
-    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3, snap: true })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
+    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3 })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
       .toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const skewPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await skewPage.goto(url + '#rule=' + text, { waitUntil: 'domcontentloaded' });
@@ -695,18 +712,18 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
       return JSON.parse(decodeURIComponent(e)).rule.letters[0].children[0].matrix;
     });
     const topRight = [m[0] * 0.5 + m[2] * 0.5 + m[4], m[1] * 0.5 + m[3] * 0.5 + m[5]];
-    check(Math.abs(topRight[0] - 0.25) < 1e-9 && Math.abs(topRight[1] - 0.25) < 1e-9, 'a skew with Snap corners on lands exactly on a grid corner: ' + topRight.join(', '));
+    check(Math.abs(topRight[0] - 0.25) < 1e-9 && Math.abs(topRight[1] - 0.25) < 1e-9, 'a skew lands exactly on a grid corner: ' + topRight.join(', '));
     await skewPage.close();
   }
 
-  // With Snap corners on, a 1 by 1 child in the bottom-left cell of a 4 by
+  // A 1 by 1 child in the bottom-left cell of a 4 by
   // 4 grid grows to 2 by 1 and 2 by 2 from its top-right corner, and its
   // bottom-left corner stays at (−0.5, −0.5). A snap never lands on a flat
   // child: dragged to 3 pixels from the opposite corner's line, the width
   // follows the pointer instead of snapping to zero.
   {
     const rule = { version: 3, frame: 'square', grid: { rows: 4, cols: 4, side: 2 }, letters: [{ id: 'p1', children: [{ id: 'a', letter: 'p1', matrix: [0.25, 0, 0, 0.25, -0.375, -0.375] }] }] };
-    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3, snap: true })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
+    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3 })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
       .toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const cornerPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await cornerPage.goto(url + '#rule=' + text, { waitUntil: 'domcontentloaded' });
@@ -728,7 +745,7 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
       await cornerPage.mouse.move(b[0] + 4, b[1] - 3, { steps: 12 }); await cornerPage.mouse.up();
       await cornerPage.waitForTimeout(50);
       const m = await matrix();
-      check(same(m, want), 'a corner drag with Snap corners on makes ' + what + ': ' + m.join(', '));
+      check(same(m, want), 'a corner drag makes ' + what + ': ' + m.join(', '));
       await cornerPage.click('#undo');
     }
     const a = px([-0.25, -0.25]), b = px([-0.5, -0.25]);
@@ -740,13 +757,13 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
     await cornerPage.close();
   }
 
-  // Triangle handles, with Snap corners on and 2 per side. Child A is per
+  // Triangle handles, with 2 per side. Child A is per
   // side 1 in the bottom-left corner: apex (−0.25, h/6), bottom right
   // (0, −h/3) and bottom left (−0.5, −h/3), with h the triangle's height.
   {
     const h = Math.sqrt(3) / 2;
     const rule = { version: 3, frame: 'triangle', grid: { rows: 4, cols: 4, side: 2 }, letters: [{ id: 'p1', children: [{ id: 'a', letter: 'p1', matrix: [0.5, 0, 0, 0.5, -0.25, -h / 6] }] }] };
-    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3, snap: true })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
+    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3 })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
       .toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const triPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await triPage.goto(url + '#rule=' + text, { waitUntil: 'domcontentloaded' });
@@ -766,10 +783,11 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
     async function triDrag(from, to, wobble, options) {
       const a = px(from), b = px(to), o = (options && options.offset) || [0, 0];
       await triPage.mouse.move(a[0] + o[0], a[1] + o[1]);
-      if (options && options.shift) await triPage.keyboard.down('Shift');
+      const key = options && (options.shift ? 'Shift' : options.free ? 'Meta' : null);
+      if (key) await triPage.keyboard.down(key);
       await triPage.mouse.down();
       await triPage.mouse.move(b[0] + wobble[0], b[1] + wobble[1], { steps: 12 }); await triPage.mouse.up();
-      if (options && options.shift) await triPage.keyboard.up('Shift');
+      if (key) await triPage.keyboard.up(key);
       await triPage.waitForTimeout(50);
       return matrix();
     }
@@ -784,8 +802,16 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
     m = await triDrag(apex, [0.25, h / 6], [1, 2]);
     check(same(corners(m), [[0.25, h / 6], br, bl]), 'a triangle corner dragged along its opposite edge skews onto a grid point: ' + show(m));
     await triPage.click('#undo');
-    m = await triDrag(apex, [0, 2 * h / 3], [3, -2], { shift: true });
-    check(same(corners(m), [[0, 2 * h / 3], br, bl]), 'Shift frees a triangle corner onto any grid point: ' + show(m));
+    // Cmd frees the corner: it stretches and skews at once, follows the
+    // pointer with its wobble, and does not snap.
+    m = await triDrag(apex, [0, 2 * h / 3], [3, -2], { free: true });
+    const freed = corners(m);
+    check(same(freed.slice(1), [br, bl]) && Math.hypot(freed[0][0], freed[0][1] - 2 * h / 3) > 1e-6 && Math.hypot(freed[0][0], freed[0][1] - 2 * h / 3) < 0.05,
+      'Cmd frees a triangle corner, with no snap: ' + show(m));
+    await triPage.click('#undo');
+    // Shift scales evenly about the middle of the opposite edge.
+    m = await triDrag(apex, [-0.25, 2 * h / 3], [2, -1], { shift: true });
+    check(same(corners(m), [[-0.25, 2 * h / 3], [0.25, -h / 3], [-0.75, -h / 3]]), 'Shift on a triangle corner scales evenly about the opposite edge: ' + show(m));
     await triPage.click('#undo');
     // The turn knob stands 20 pixels below the bottom edge. A drag from
     // there round 62 degrees anticlockwise holds at 60.
@@ -797,13 +823,13 @@ function equal(actual, expected, message) { assert.strictEqual(actual, expected,
   }
   console.log('Resized, stretched, skewed and turned a triangle child.');
 
-  // Hexagon handles, with Snap corners on and 2 per side. Child A has side
+  // Hexagon handles, with 2 per side. Child A has side
   // 1/2 and sits at the centre: corners (±1/4, ±h/2) and (±1/2, 0), with
   // h = √3/2.
   {
     const h = Math.sqrt(3) / 2;
     const rule = { version: 3, frame: 'hexagon', grid: { rows: 4, cols: 4, side: 2 }, letters: [{ id: 'p1', children: [{ id: 'a', letter: 'p1', matrix: [0.5, 0, 0, 0.5, 0, 0] }] }] };
-    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3, snap: true })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
+    const text = Buffer.from(encodeURIComponent(JSON.stringify({ rule, current: 'p1', depth: 3 })).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))), 'binary')
       .toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const hexPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await hexPage.goto(url + '#rule=' + text, { waitUntil: 'domcontentloaded' });
