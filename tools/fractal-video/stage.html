@@ -7,7 +7,9 @@
   Draws one frame of the Fractal Explorer video at a time: window.drawAt(t)
   paints the canvas for t seconds in. render.js steps it and pipes the frames
   to ffmpeg. Copies are filled as solid hulls, the app's defaults. The plan and the text are storyboard v03 (renders/storyboard-v03.html),
-  with David's text of 2026-11-29. Open it in a browser to watch it play.
+  with David's text of 2026-11-29. Since v06 (David, 2026-11-30) F8 (renders/motion-v11.html)
+  replaces F7, F9 (renders/motion-v12.html) is the editor demo, and the end card
+  shows the title card's picture in place of an app screenshot. Open it in a browser to watch it play.
 -->
 <style>
   html, body { margin: 0; background: #000; }
@@ -17,7 +19,7 @@
 <body>
 <canvas id="c" width="540" height="360"></canvas>
 <script>
-// The stills of F5, F6 and F7, from sequences.json, set before motion-core.js runs.
+// The stills of F5, F6, F7 and F8, from sequences.json (the video uses F5, F6 and F8), set before motion-core.js runs.
 var request = new XMLHttpRequest(); request.open('GET', 'sequences.json', false); request.send();
 window.FRACTAL_KEYS = JSON.parse(request.responseText);
 </script>
@@ -32,13 +34,13 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
     title: 'Fractal Explorer', subtitle: 'drbuild.uk/fractal',
     F5: 'Fractal built from 3 smaller copies\nThe whole shape changes when any copy is transformed',
     F6: 'The cloud fractal is built from 2 smaller copies\nAs one copy moves, the fractal changes shape',
-    F7: 'A square, broken into fractal copies\nStretch, turn, and slant them, before rejoining',
+    F8: 'A square, broken into fractal copies\nStretch, turn, and remove copies, before rejoining',
+    F9: 'Update a fractal definition and the\nfractal live view updates in real time',
     S1: 'Building a fractal with hexagonal symmetry',
     S2: 'Holes open up when iterating.',
     S3: 'Adding a 7th copy in the middle',
     end1: 'Have a go! What can you design with Fractal Explorer?', end2: 'drbuild.uk/fractal'
   };
-  var APP_STILL = 'renders/app-still-twisted-snowflake-3x2.png';
 
   // Geometry and colour, as in the storyboard.
   var BG = '#11151b', TRI_H = Math.sqrt(3) / 2;
@@ -233,7 +235,133 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
     ctx.font = '600 ' + Math.round(cv.height * 0.045) + 'px -apple-system, Helvetica, Arial, sans-serif';
     ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e9a24c'; ctx.fillText(str, cv.width * 0.96, cv.height * 0.05);
   }
-  var appImg = new Image(); appImg.src = APP_STILL;
+
+  // F9, the editor demo (motion v12, David 2026-11-30). Two children on an
+  // 8 × 8 grid: A is 3 × 3 at the bottom left, a quarter turn clockwise; B is
+  // 7 × 7 at the top right. The pointer holds B's rotate handle while B turns
+  // one full circle clockwise: steady at 21° a second, easing in and out over
+  // 3 s, so its speed and acceleration are zero at each end.
+  var F9 = (function () {
+    var A9 = [0, -0.375, 0.375, 0, -0.3125, -0.3125], BS = 0.875, BC = 0.0625;
+    var HOLD_IN = 1, TURN = 20, RAMP = 3, HOLD_OUT = 1, T = HOLD_IN + TURN + HOLD_OUT, V = 2 * Math.PI / (TURN - RAMP);
+    function rampAngle(tau) { return V / 2 * (tau - RAMP / Math.PI * Math.sin(Math.PI * tau / RAMP)); }
+    function angleAt(t) {
+      var tau = Math.max(0, Math.min(TURN, t - HOLD_IN));
+      if (tau < RAMP) return rampAngle(tau);
+      if (tau > TURN - RAMP) return 2 * Math.PI - rampAngle(TURN - tau);
+      return V * RAMP / 2 + V * (tau - RAMP);
+    }
+    function bAt(t) { var p = -angleAt(t), c = Math.cos(p) * BS, s = Math.sin(p) * BS; return [c, s, -s, c, BC, BC]; }
+    function rule(t) { return [A9, bAt(t)]; }
+    // The fractal's box, in heights: right of the editor, above the caption band.
+    var BOX = { x0: 0.78, x1: 1.46, y0: 0.03, y1: 0.77 }, cam = null;
+    // The camera fits the exact hull of the limit, smoothed over half a second.
+    function camera() {
+      var N = T * 12, cx = [], cy = [], ls = [], ex = [], bw = BOX.x1 - BOX.x0, bh = BOX.y1 - BOX.y0;
+      for (var i = 0; i <= N; i++) {
+        var poly = ruleHull(rule(T * i / N)), xs = poly.map(function (q) { return q[0]; }), ys = poly.map(function (q) { return q[1]; });
+        var e = [Math.min.apply(null, xs), Math.max.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, ys)]; ex.push(e);
+        cx.push((e[0] + e[1]) / 2); cy.push((e[2] + e[3]) / 2); ls.push(Math.log(Math.min(bw * 0.9 / (e[1] - e[0]), bh * 0.9 / (e[3] - e[2]))));
+      }
+      function gauss(v, sg) { return v.map(function (_, i) { var s = 0, w = 0; for (var j = -Math.ceil(sg * 3); j <= Math.ceil(sg * 3); j++) { var g = Math.exp(-j * j / (2 * sg * sg)); s += g * v[Math.max(0, Math.min(v.length - 1, i + j))]; w += g; } return s / w; }); }
+      var sig = 0.5 * N / T; cx = gauss(cx, sig); cy = gauss(cy, sig); ls = gauss(ls, sig);
+      for (i = 0; i <= N; i++) {
+        var e2 = ex[i], k = Math.exp(ls[i]);
+        var over = Math.max(k * Math.max(cx[i] - e2[0], e2[1] - cx[i]) / (bw / 2), k * Math.max(cy[i] - e2[2], e2[3] - cy[i]) / (bh / 2));
+        if (over > 0.99) ls[i] -= Math.log(over / 0.99);
+      }
+      return function (t) {
+        var x = Math.max(0, Math.min(N, t / T * N)), i0 = Math.min(N - 1, Math.floor(x)), f = x - i0;
+        return { cx: cx[i0] + (cx[i0 + 1] - cx[i0]) * f, cy: cy[i0] + (cy[i0 + 1] - cy[i0]) * f, k: Math.exp(ls[i0] + (ls[i0 + 1] - ls[i0]) * f) };
+      };
+    }
+    // The editor, in the app's style: grid, dashed parent, both children
+    // with their letter and "1", and B selected with its handles.
+    var ED = { x: 0.04, y: 0.1, side: 0.65, view: 0.8 }, COL = { A: '#e9a24c', B: '#5fd0b4' };
+    var SQ4 = [[-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]];
+    function edMap() {
+      var H = cv.height, s = ED.side * H / (2 * ED.view), cx = (ED.x + ED.side / 2) * H, cy = (ED.y + ED.side / 2) * H;
+      return { s: s, X: function (x) { return cx + x * s; }, Y: function (y) { return cy - y * s; } };
+    }
+    function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function knobAt(t) {
+      var M = edMap(), b = bAt(t), top = apply(b, [0, 0.5]), up = [b[2] / BS, b[3] / BS], off = 0.075 * cv.height / M.s;
+      return [M.X(top[0] + up[0] * off), M.Y(top[1] + up[1] * off)];
+    }
+    function drawChild(m, name, selected, pressed, t) {
+      var M = edMap(), u = cv.height / 720, col = COL[name];
+      ctx.beginPath(); SQ4.forEach(function (q, i) { var p = apply(m, q); i ? ctx.lineTo(M.X(p[0]), M.Y(p[1])) : ctx.moveTo(M.X(p[0]), M.Y(p[1])); }); ctx.closePath();
+      ctx.fillStyle = col + '2e'; ctx.fill();
+      ctx.strokeStyle = selected ? '#f4f1ea' : col; ctx.lineWidth = (selected ? 2.2 : 1.4) * u; ctx.stroke();
+      ctx.save();
+      ctx.transform(M.s * m[0], -M.s * m[1], M.s * m[2], -M.s * m[3], M.X(m[4]), M.Y(m[5]));
+      ctx.scale(0.01, -0.01);
+      ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 15px -apple-system, Helvetica, Arial, sans-serif'; ctx.fillText(name, -34, -34);
+      ctx.font = '700 46px Georgia, "Times New Roman", serif'; ctx.fillText('1', 0, -2);
+      ctx.fillRect(-11, 20, 22, 3.5);
+      ctx.restore();
+      if (!selected) return;
+      ctx.lineWidth = 2 * u;
+      [[0, 0.5], [0.5, 0], [0, -0.5], [-0.5, 0]].forEach(function (q) {
+        var p = apply(m, q), along = q[0] === 0 ? [m[0] / BS, m[1] / BS] : [m[2] / BS, m[3] / BS];
+        ctx.save(); ctx.translate(M.X(p[0]), M.Y(p[1])); ctx.rotate(-Math.atan2(along[1], along[0]));
+        roundRect(-9 * u, -3.5 * u, 18 * u, 7 * u, 3.5 * u); ctx.fillStyle = '#8fd3c8'; ctx.fill(); ctx.restore();
+      });
+      SQ4.forEach(function (q) {
+        var p = apply(m, q);
+        ctx.beginPath(); ctx.arc(M.X(p[0]), M.Y(p[1]), 7 * u, 0, 7); ctx.fillStyle = '#f4f1ea'; ctx.fill(); ctx.strokeStyle = '#d58a3a'; ctx.stroke();
+      });
+      var top = apply(m, [0, 0.5]), k = knobAt(t);
+      ctx.beginPath(); ctx.moveTo(M.X(top[0]), M.Y(top[1])); ctx.lineTo(k[0], k[1]); ctx.strokeStyle = '#d58a3a'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(k[0], k[1], 9 * u, 0, 7); ctx.fillStyle = pressed ? '#e9a24c' : '#f4f1ea'; ctx.fill(); ctx.strokeStyle = '#d58a3a'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(k[0], k[1], 4.2 * u, -Math.PI * 0.35, Math.PI * 1.35); ctx.strokeStyle = pressed ? '#2a2216' : '#d58a3a'; ctx.lineWidth = 1.6 * u; ctx.stroke();
+    }
+    // The pointer rests to the lower right, glides to the handle, holds it
+    // through the turn, then glides back.
+    function pointerAt(t) {
+      var M = edMap(), rest = [M.X(0.62), M.Y(-0.66)], k = knobAt(t);
+      var f = t < HOLD_IN ? ease((t - 0.15) / 0.8) : t > HOLD_IN + TURN ? 1 - ease((t - HOLD_IN - TURN - 0.15) / 0.8) : 1;
+      return [rest[0] + (k[0] - rest[0]) * f, rest[1] + (k[1] - rest[1]) * f];
+    }
+    function drawPointer(p) {
+      var u = cv.height / 720 * 1.35, P = [[0, 0], [0, 17], [4.2, 13.2], [7.2, 20], [10, 18.8], [7.1, 12.2], [12.4, 12.2]];
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.beginPath();
+      P.forEach(function (q, i) { i ? ctx.lineTo(q[0] * u, q[1] * u) : ctx.moveTo(q[0] * u, q[1] * u); }); ctx.closePath();
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 1.3 * u; ctx.strokeStyle = '#111'; ctx.stroke(); ctx.restore();
+    }
+    function drawEditor(t) {
+      var H = cv.height, M = edMap(), u = H / 720, x0 = ED.x * H, y0 = ED.y * H, side = ED.side * H;
+      ctx.save();
+      roundRect(x0, y0, side, side, 12 * u); ctx.fillStyle = '#161b22'; ctx.fill(); ctx.strokeStyle = '#2c323b'; ctx.lineWidth = 1.2 * u; ctx.stroke();
+      ctx.clip();
+      ctx.strokeStyle = '#232a33'; ctx.lineWidth = u;
+      for (var g = -6; g <= 6; g++) {
+        var v = g / 8;
+        ctx.beginPath(); ctx.moveTo(M.X(v), y0); ctx.lineTo(M.X(v), y0 + side); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0, M.Y(v)); ctx.lineTo(x0 + side, M.Y(v)); ctx.stroke();
+      }
+      ctx.setLineDash([6 * u, 5 * u]); ctx.strokeStyle = '#8a929c'; ctx.lineWidth = 1.3 * u;
+      ctx.strokeRect(M.X(-0.5), M.Y(0.5), M.s, M.s); ctx.setLineDash([]);
+      drawChild(A9, 'A', false, false, t);
+      drawChild(bAt(t), 'B', true, t > HOLD_IN - 0.05 && t < HOLD_IN + TURN + 0.05, t);
+      ctx.font = '600 ' + Math.round(15 * u) + 'px -apple-system, Helvetica, Arial, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#a29d91'; ctx.fillText('B turned ' + Math.round(angleAt(t) * 180 / Math.PI) + '°', x0 + side - 12 * u, y0 + 10 * u);
+      ctx.restore();
+    }
+    function draw(t) {
+      var H = cv.height; cam = cam || camera();
+      var c = cam(t), s = c.k * H;
+      solid(rule(t), { s: s, x: (BOX.x0 + BOX.x1) / 2 * H - c.cx * s, y: (BOX.y0 + BOX.y1) / 2 * H + c.cy * s });
+      drawEditor(t);
+      drawPointer(pointerAt(t));
+      // The dimension readout sits above the editor, clear of the fern's tip.
+      ctx.font = '600 ' + Math.round(H * 0.045) + 'px -apple-system, Helvetica, Arial, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e9a24c'; ctx.fillText('Dimension 1.65', ED.x * H, H * 0.03);
+      caption(TEXT.F9);
+    }
+    return { T: T, draw: draw };
+  })();
 
   // Scenes: duration and a draw function of local time.
   function motionScene(id) {
@@ -248,7 +376,7 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
   var GROW = [[0.75, 0, 0], [1.5, 1 / 3, 0], [0.5, 1 / 3, 0], [1.5, 0.4207, 30], [0.75, 0.4207, 30], [1.5, 0, 30], [0.5, 0, 30]];
   var SCENES = [
     { secs: 1, draw: function (t) { var k = 0.75 + 0.25 * ease(t); solid(opener(1), camBox(SQ_BOX.map(function (v) { return v / k; }))); caption(TEXT.title + (TEXT.subtitle ? '\n' + TEXT.subtitle : ''), true); } },
-    motionScene('F5'), motionScene('F6'), motionScene('F7'),
+    motionScene('F5'), motionScene('F6'), motionScene('F8'),
     { secs: 1.9, pre: true, draw: function (t) {
       var times = [0.2, 0.1, 0.1, 0.1, 0.1, 0.1], n = 0, acc = 0;
       times.forEach(function (d) { acc += d; if (t >= acc) n++; });
@@ -276,8 +404,10 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
       readout('Dimension ' + (scale > 0.002 ? '≤ ' : '') + simDim(scales).toFixed(2));
       caption(TEXT.S3);
     } },
+    { secs: F9.T, pre: true, post: true, draw: F9.draw },
     { secs: 4, pre: true, draw: function (t) {
-      if (appImg.complete) ctx.drawImage(appImg, 0, 0, cv.width, cv.height);
+      // The title card's picture again, so the video opens and closes on it (David, 2026-11-30).
+      solid(opener(1), camBox(SQ_BOX));
       var W = cv.width, H = cv.height;
       ctx.fillStyle = 'rgba(10,12,16,.82)'; ctx.fillRect(0, H * 0.76, W, H * 0.24);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -302,7 +432,7 @@ window.FRACTAL_KEYS = JSON.parse(request.responseText);
     sc.draw(t);
     if (dark > 0) { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dark) + ')'; ctx.fillRect(0, 0, cv.width, cv.height); }
   };
-  window.stage = { total: TOTAL, setSize: setSize, ready: function () { return appImg.complete; },
+  window.stage = { total: TOTAL, setSize: setSize, ready: function () { return true; },
     frame: function (T, q) { window.drawAt(T); return cv.toDataURL('image/jpeg', q || 0.9); } };
 
   // In a browser, play it on a loop.

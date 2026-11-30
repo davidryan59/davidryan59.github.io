@@ -11,7 +11,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { spaw
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('playwright-core')); }
 
-const VERSION = 'v05';
+const VERSION = 'v07';
 const ROOT = path.join(__dirname, '..', '..');
 const RENDERS = path.join(__dirname, 'renders');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
@@ -53,11 +53,17 @@ function serve() {
     const out = path.join(RENDERS, (full ? 'fractal-' : 'fractal-preview-') + VERSION + '.mp4');
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
       '-c:v', 'libx264', '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-crf', full ? '18' : '23', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-    const n = Math.round(total * FPS);
+    const n = Math.round(total * FPS), start = Date.now();
+    // One full line every 10 s of video, so a background log shows progress.
     for (let i = 0; i < n; i++) {
       const buf = await grab(i / FPS);
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-      if (i % (FPS * 10) === 0) process.stdout.write('\r' + (i / FPS).toFixed(0) + ' of ' + total.toFixed(0) + ' s');
+      if (i > 0 && i % (FPS * 10) === 0) {
+        const done = i / n, secs = (Date.now() - start) / 1000;
+        const left = Math.round(secs / done - secs);
+        console.log((i / FPS).toFixed(0) + ' of ' + total.toFixed(0) + ' s, ' + Math.round(done * 100) + '%, about '
+          + Math.floor(left / 60) + ' min ' + (left % 60) + ' s left');
+      }
     }
     ff.stdin.end();
     await new Promise((resolve, reject) => ff.on('close', c => c ? reject(new Error('ffmpeg failed')) : resolve()));

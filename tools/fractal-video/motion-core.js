@@ -39,9 +39,35 @@
     return [p[0], p[1], q[0], q[1], mv.m0[4] + (mv.m1[4] - mv.m0[4]) * u, mv.m0[5] + (mv.m1[5] - mv.m0[5]) * u];
   }
 
+  // Stills the children pass through without stopping, by index from 0
+  // (David, 2026-11-30: F6 still 3).
+  var PASS = { F6: [2] };
+  // A leg through a still without stopping: every entry of each child's
+  // matrix follows the quadratic through the three stills, so the path bends
+  // smoothly at the middle still. One 1 − cos pace covers the whole leg.
+  function passLeg(k0, kv, k1) {
+    var a = legOf(k0, kv), b = legOf(kv, k1), d1 = 0, d2 = 0;
+    a.kids.forEach(function (c) {
+      var m0 = k0[c], mv = kv[c], m1 = k1[c];
+      d1 = Math.max(d1, Math.hypot(mv[4] - m0[4], mv[5] - m0[5])); d2 = Math.max(d2, Math.hypot(m1[4] - mv[4], m1[5] - mv[5]));
+    });
+    var sm = d1 + d2 > 0 ? d1 / (d1 + d2) : 0.5, moves = {};
+    a.kids.forEach(function (c) { moves[c] = { m0: k0[c], via: kv[c], m1: k1[c], sm: sm, moving: a.moves[c].moving || b.moves[c].moving }; });
+    return { moves: moves, kids: a.kids, T: Math.max(MIN_LEG, Math.min(MAX_LEG, (d1 + d2) / SPEED)) };
+  }
+  function viaAt(mv, s) {
+    var h = mv.sm, w0 = (s - h) * (s - 1) / h, wv = s * (s - 1) / (h * (h - 1)), w1 = s * (s - h) / (1 - h);
+    return mv.m0.map(function (v, i) { return w0 * v + wv * mv.via[i] + w1 * mv.m1[i]; });
+  }
+
   var SEQS = Object.keys(KEYS).map(function (id) {
     var keys = KEYS[id], legs = [], clock = 0;
-    for (var i = 0; i < keys.length - 1; i++) { var l = legOf(keys[i], keys[i + 1]); l.t0 = clock; clock += l.T; legs.push(l); }
+    for (var i = 0; i < keys.length - 1; i++) {
+      var l;
+      if ((PASS[id] || []).indexOf(i + 1) >= 0 && i + 2 < keys.length) { l = passLeg(keys[i], keys[i + 1], keys[i + 2]); i++; }
+      else l = legOf(keys[i], keys[i + 1]);
+      l.t0 = clock; clock += l.T; legs.push(l);
+    }
     return { id: id, keys: keys, legs: legs, T: clock };
   });
   // The rule at time t: every child on its straight path, the clock steady.
@@ -51,7 +77,7 @@
     var leg = seq.legs[i], u = (t - leg.t0) / leg.T;
     // The pace: s(u) = u − sin(2πu)/2π, so the speed 1 − cos 2πu is zero at each still.
     var s = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI);
-    var kids = leg.kids.map(function (c) { return { name: c, matrix: at(leg.moves[c], s), moving: leg.moves[c].moving }; })
+    var kids = leg.kids.map(function (c) { return { name: c, matrix: leg.moves[c].via ? viaAt(leg.moves[c], s) : at(leg.moves[c], s), moving: leg.moves[c].moving }; })
       .filter(function (k) { return Math.abs(det(k.matrix)) > 1e-7 || k.moving; });
     return { kids: kids, leg: i, u: u };
   }
