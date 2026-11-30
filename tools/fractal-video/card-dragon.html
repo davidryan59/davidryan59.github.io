@@ -10,16 +10,14 @@
   it moves into cards.html and replaces social/fractal.jpg.
 -->
 <style>
-  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; font-family: Georgia, "Times New Roman", serif; background: #11151b; }
+  /* Laid out like social/noble.jpg (David, 2026-11-30): words on the left of a dark gradient, picture on the right. */
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(ellipse 70% 90% at 72% 50%, #262a31 0%, #1b1d22 55%, #141519 100%); }
   canvas { position: absolute; inset: 0; }
-  .panel {
-    position: absolute; left: 44px; top: 50%; transform: translateY(-50%);
-    width: 460px; box-sizing: border-box; padding: 34px 32px 32px; text-align: center;
-    background: rgba(253, 251, 246, 0.95); border-radius: 22px; box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
-  }
-  h1 { font-size: 50px; font-weight: normal; line-height: 1.08; color: #1a1a1a; margin: 0; white-space: nowrap; }
-  p { font-size: 24px; line-height: 1.35; color: #55524a; margin: 16px 0 0; white-space: pre-line; }
-  .site { font-size: 30px; color: #1552a1; margin-top: 22px; letter-spacing: 0.02em; }
+  .panel { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); width: 420px; }
+  h1 { font-size: 76px; font-weight: normal; line-height: 1.02; color: #f3efe6; margin: 0; white-space: pre-line; }
+  p { font-size: 27px; line-height: 1.38; color: #cfc9bc; margin: 26px 0 0; white-space: pre-line; }
+  .site { font-size: 34px; color: #7fb0ee; margin-top: 30px; }
 </style>
 </head>
 <body>
@@ -28,7 +26,7 @@
 <script>
 (function () {
   'use strict';
-  var WORDS = { title: 'Fractal Explorer', sub: 'Design beautiful fractal shapes\ninteractively in the web browser', site: 'drbuild.uk/fractal' };
+  var WORDS = { title: 'Fractal\nExplorer', sub: 'Design beautiful fractal\nshapes interactively in\nthe web browser', site: 'drbuild.uk/fractal' };
   document.getElementById('t').textContent = WORDS.title;
   document.getElementById('s').textContent = WORDS.sub;
   document.getElementById('u').textContent = WORDS.site;
@@ -57,15 +55,14 @@
   var xs = [], ys = [];
   sample(20000, 1e-3, function (x, y) { xs.push(x); ys.push(y); });
   var b = [Math.min.apply(null, xs), Math.max.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, ys)];
-  // The dragon fills the area right of the panel: x 520 to 1170, y 30 to 600.
-  var s = Math.min(650 / (b[1] - b[0]), 570 / (b[3] - b[2]));
-  var cx = 845 - (b[0] + b[1]) / 2 * s, cy = 315 + (b[2] + b[3]) / 2 * s;
+  // The dragon fills the area right of the words: x 500 to 1170, y 25 to 605.
+  var s = Math.min(670 / (b[1] - b[0]), 580 / (b[3] - b[2]));
+  var cx = 835 - (b[0] + b[1]) / 2 * s, cy = 315 + (b[2] + b[3]) / 2 * s;
   var cv = document.getElementById('c'), ctx = cv.getContext('2d');
-  ctx.fillStyle = '#11151b'; ctx.fillRect(0, 0, 1200, 630);
-  var img = ctx.getImageData(0, 0, 1200, 630), px = img.data;
+  var img = ctx.createImageData(1200, 630), px = img.data;
   sample(900000, 0.6 / s, function (x, y, frac) {
     var X = (cx + x * s) | 0, Y = (cy - y * s) | 0;
-    if (X >= 0 && X < 1200 && Y >= 0 && Y < 630) { var o = (Y * 1200 + X) * 4, col = ORDER[Math.min(255, (frac * 256) | 0)]; px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; }
+    if (X >= 0 && X < 1200 && Y >= 0 && Y < 630) { var o = (Y * 1200 + X) * 4, col = ORDER[Math.min(255, (frac * 256) | 0)]; px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; px[o + 3] = 255; }
   });
   ctx.putImageData(img, 0, 0);
 })();
