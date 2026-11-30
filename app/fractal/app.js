@@ -124,6 +124,7 @@
   var ORDER_SCALE = []; for (var step = 0; step < 256; step++) ORDER_SCALE.push(hslHex(step / 255 * 225, .78, .56));
   var orderLetters = {};
   function buildOrder() {
+    readTheme();
     orderLetters = {};
     state.rule.letters.forEach(function (letter) { orderLetters[letter.id] = letter.children.map(function (child) { return child.letter; }); });
   }
@@ -141,9 +142,43 @@
   }
   function itemColour(item) {
     var mode = colourMode();
-    if (mode === 'top' && item.path) return PALETTE[parseInt(item.path[0], 36) % PALETTE.length];
-    if (mode === 'order' && item.path != null) return ORDER_SCALE[Math.min(255, Math.floor(orderFraction(item.path) * 256))];
-    return colour(item.letter);
+    if (mode === 'top' && item.path) return shade(PALETTE[parseInt(item.path[0], 36) % PALETTE.length]);
+    if (mode === 'order' && item.path != null) return shade(ORDER_SCALE[Math.min(255, Math.floor(orderFraction(item.path) * 256))]);
+    return shade(colour(item.letter));
+  }
+  // The colours suit a dark stage. In light theme every drawn colour keeps
+  // its hue, strengthens, and darkens until it has 3:1 contrast with the
+  // pale stage (the WCAG level for graphics). Yellow darkens most, since it
+  // looks brightest. A saved colour never changes: only the drawing does.
+  // buildOrder reads the theme before each render, so shade costs a lookup.
+  var lightTheme = false, shades = {}, stageLuminance = 1, SHADE_CONTRAST = 3;
+  function luminance(hex) {
+    return [1, 3, 5].reduce(function (sum, at, i) {
+      var c = parseInt(hex.substr(at, 2), 16) / 255;
+      c = c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+      return sum + c * [.2126, .7152, .0722][i];
+    }, 0);
+  }
+  function readTheme() {
+    var light = document.documentElement.dataset.theme !== 'dark', stage = css('--stage');
+    if (light !== lightTheme) shades = {};
+    lightTheme = light;
+    if (/^#[0-9a-f]{6}$/i.test(stage)) stageLuminance = luminance(stage);
+  }
+  function shade(hex) {
+    if (!lightTheme || !/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+    if (shades[hex]) return shades[hex];
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min, h = 0, sat = 0;
+    if (d) {
+      sat = d / (1 - Math.abs(2 * l - 1));
+      h = max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+      if (h < 0) h += 360;
+    }
+    sat = Math.min(1, sat * 1.15);
+    var limit = (stageLuminance + .05) / SHADE_CONTRAST - .05, out = hslHex(h, sat, l);
+    for (var dark = Math.min(l, .62); dark > .05 && luminance(out = hslHex(h, sat, dark)) > limit; dark -= .01) {}
+    return (shades[hex] = out);
   }
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function allChildren() { return state.rule.letters.reduce(function (out, letter) { return out.concat(letter.children); }, []); }
@@ -497,9 +532,10 @@
       // slows as the path grows, so it is not used.
       if (area < 0) { target.moveTo(xs[0], ys[0]); for (k = 1; k < n; k++) target.lineTo(xs[k], ys[k]); target.lineTo(xs[0], ys[0]); }
       else { target.moveTo(xs[n - 1], ys[n - 1]); for (k = n - 2; k >= 0; k--) target.lineTo(xs[k], ys[k]); target.lineTo(xs[n - 1], ys[n - 1]); }
-      // A number goes on a copy large enough to hold one: in dark ink on a
-      // fill that is mostly solid, in the copy's colour on a faint one.
-      if (size >= threshold && options.letters !== false) marks.push([item, level >= .5 ? INK : colour, alpha]);
+      // A number goes on a copy large enough to hold one: on a fill that is
+      // mostly solid, in dark ink, or in white on light theme's darker
+      // colours; in the copy's colour on a faint one.
+      if (size >= threshold && options.letters !== false) marks.push([item, level >= .5 ? (lightTheme ? '#ffffff' : INK) : colour, alpha]);
     }
     // Each group fills its faint copies first and its solid ones last. Every
     // copy is stroked in its own colour, which on a solid copy only closes
@@ -790,17 +826,17 @@
     if (mode === 'order') {
       el.paletteLabel.textContent = 'Colour by order';
       var bar = document.createElement('i'); bar.className = 'order-key'; bar.title = 'First copy red, last copy blue';
-      bar.style.background = 'linear-gradient(90deg, ' + [0, 51, 102, 153, 204, 255].map(function (i) { return ORDER_SCALE[i]; }).join(', ') + ')';
+      bar.style.background = 'linear-gradient(90deg, ' + [0, 51, 102, 153, 204, 255].map(function (i) { return shade(ORDER_SCALE[i]); }).join(', ') + ')';
       el.paletteKey.appendChild(bar); return;
     }
     if (mode === 'top') {
       el.paletteLabel.textContent = 'Colour by top-level copy';
       var start = letterById(state.currentLetter) || state.rule.letters[0];
-      start.children.slice(0, PALETTE.length).forEach(function (child, index) { var dot = document.createElement('i'); dot.style.background = PALETTE[index]; dot.title = 'Copy ' + (index + 1); el.paletteKey.appendChild(dot); });
+      start.children.slice(0, PALETTE.length).forEach(function (child, index) { var dot = document.createElement('i'); dot.style.background = shade(PALETTE[index]); dot.title = 'Copy ' + (index + 1); el.paletteKey.appendChild(dot); });
       return;
     }
     el.paletteLabel.textContent = 'Colour by parent';
-    state.rule.letters.forEach(function (letter, index) { var dot = document.createElement('i'); dot.style.background = colour(letter.id); dot.title = 'Parent ' + (index + 1); el.paletteKey.appendChild(dot); });
+    state.rule.letters.forEach(function (letter, index) { var dot = document.createElement('i'); dot.style.background = shade(colour(letter.id)); dot.title = 'Parent ' + (index + 1); el.paletteKey.appendChild(dot); });
   }
 
   // The parent row: one numbered button per parent. A click edits that
@@ -2468,7 +2504,7 @@
     loadAddress(); Theme.wireThemeToggle();
     var fullscreenEnabled = document.fullscreenEnabled || document.webkitFullscreenEnabled; el.fullscreen.hidden = !fullscreenEnabled;
     wireEvents(); commit();
-    document.querySelector('.theme-toggle').addEventListener('click', function () { requestAnimationFrame(function () { renderEditor(); renderIterations(); renderMain(); }); });
+    document.querySelector('.theme-toggle').addEventListener('click', function () { requestAnimationFrame(function () { renderPalette(); renderEditor(); renderIterations(); renderMain(); }); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
