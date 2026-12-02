@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Share card editor</title>
+<!-- Every share card, live, with its settings beside it. Open this file
+     straight from disk. It reads card-settings.js and the pictures that
+     pictures.js draws into renders/pictures/. Changes are kept in this
+     browser as you go; "Save settings file" downloads them, for
+     compose-render.js or for pasting into card-settings.js. -->
+<link rel="stylesheet" href="words.css">
+<style>
+  :root { --bg: #eef0ee; --panel: #ffffff; --ink: #2f2e2a; --muted: #6b6a64; --line: #d6d8d4; --accent: #1552a1; --warn: #b3261e; --mark: #e8a33d; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #1b1c1b; --panel: #262725; --ink: #ecebe6; --muted: #a8a69e; --line: #3a3b38; --accent: #7fb0ee; --warn: #ff8a80; --mark: #e8a33d; }
+  }
+  :root[data-theme="dark"] { --bg: #1b1c1b; --panel: #262725; --ink: #ecebe6; --muted: #a8a69e; --line: #3a3b38; --accent: #7fb0ee; --warn: #ff8a80; --mark: #e8a33d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 60px; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1500px; margin: 0 auto; }
+  header { position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .intro { margin: 0 0 10px; color: var(--muted); max-width: 980px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .status { color: var(--muted); }
+  .jump { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .jump a { padding: 2px 8px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 12.5px; background: var(--panel); }
+  .jump a.edited::after { content: ' •'; color: var(--mark); }
+  section { margin-top: 22px; padding: 14px; background: var(--panel); border-radius: 10px; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 18px; scroll-margin-top: 150px; }
+  @media (max-width: 900px) { section { grid-template-columns: minmax(0, 1fr); } }
+  section h2 { grid-column: 1 / -1; margin: 0; font-size: 17px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  section h2 small { color: var(--muted); font-weight: normal; }
+  section h2 .dot { color: var(--mark); }
+  .preview { position: relative; width: 100%; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .preview .sc-card { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .check { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .check.bad { color: var(--warn); }
+  .controls { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 10px; align-content: start; }
+  .controls label.k { color: var(--muted); padding-top: 4px; }
+  textarea, input[type=text], select { width: 100%; font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  textarea { resize: vertical; }
+  .addr { display: flex; align-items: center; gap: 4px; }
+  .addr span { color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg label { padding: 4px 10px; cursor: pointer; }
+  .seg input { display: none; }
+  .seg input:checked + span { color: var(--accent); font-weight: 600; }
+  .seg label + label { border-left: 1px solid var(--line); }
+  .seg.off { opacity: .45; pointer-events: none; }
+  .slider { display: flex; align-items: center; gap: 8px; }
+  .slider input { flex: 1; }
+  .slider output { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+  .row-inline { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .current { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; margin-top: 4px; }
+  .current img { width: 190px; border-radius: 4px; opacity: .9; }
+  .current span { color: var(--muted); font-size: 12.5px; }
+</style>
+<script src="words.js"></script>
+<script src="compose.js"></script>
+<script src="card-settings.js"></script>
+<script src="renders/pictures/manifest.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Share card editor</h1>
+  <p class="intro">Every card on drbuild.uk except the builder mosaic. Change the words and the picture, and the card updates as you type. This browser keeps your changes. When you're done, press Save settings file and tell Claude, who renders the cards from that file.</p>
+  <div class="bar">
+    <button class="primary" id="save">Save settings file</button>
+    <button id="copy">Copy settings</button>
+    <button id="reset-all">Reset every card</button>
+    <span class="status" id="status"></span>
+  </div>
+  <nav class="jump" id="jump"></nav>
+</header>
+<main id="cards"></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'share-card-editor-v1', BASE = 'renders/pictures/';
+  var DEFAULTS = window.SHARE_CARD_SETTINGS, PICS = window.SHARE_PICTURES || {};
+  var ids = Object.keys(DEFAULTS), state = {}, saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+  ids.forEach(function (id) { state[id] = Object.assign({}, DEFAULTS[id], saved[id] || {}); });
+
+  function edited(id) { return JSON.stringify(state[id]) !== JSON.stringify(Object.assign({}, DEFAULTS[id])); }
+  function store() {
+    var out = {};
+    ids.forEach(function (id) { if (edited(id)) out[id] = state[id]; });
+    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) { /* private window: changes last until the tab closes */ }
+    ids.forEach(mark);
+    var n = Object.keys(out).length;
+    document.getElementById('status').textContent = n ? n + ' card' + (n === 1 ? '' : 's') + ' changed' : 'No changes yet';
+  }
+  function mark(id) {
+    var on = edited(id);
+    document.querySelector('#jump a[href="#c-' + id + '"]').classList.toggle('edited', on);
+    document.querySelector('#c-' + id + ' .dot').textContent = on ? '• changed' : '';
+  }
+  function words(text) { return (text.trim().match(/\S+/g) || []).length; }
+
+  var NAMES = { 'undecanope-paper': 'Undecanope paper', 'polygonal-spectre-paper': 'Polygonal Spectre paper', 'monotile-clusters-paper': 'Monotile clusters paper' };
+  function nameOf(id) { return NAMES[id] || DEFAULTS[id].title.replace(/\n/g, ' '); }
+
+  function seg(name, options, value) {
+    return '<span class="seg" data-seg="' + name + '">' + options.map(function (o) {
+      return '<label><input type="radio" name="' + name + '" value="' + o[0] + '"' + (o[0] === value ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+    }).join('') + '</span>';
+  }
+  function slider(field, label, min, max, step, value) {
+    return '<label class="k">' + label + '</label><div class="slider"><input type="range" data-f="' + field + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + value + '"><output>' + value + '</output></div>';
+  }
+
+  function build(id) {
+    var s = state[id], pics = PICS[id] || {}, choices = Object.keys(pics).filter(function (k) { return k !== 'logo'; });
+    var sec = document.createElement('section');
+    sec.id = 'c-' + id;
+    sec.innerHTML =
+      '<h2>' + nameOf(id) + ' <small>social/' + id + '.jpg</small> <span class="dot"></span></h2>' +
+      '<div><div class="preview"><div class="sc-card"></div></div><div class="check"></div></div>' +
+      '<div class="controls">' +
+        '<label class="k">Title</label><textarea rows="2" data-f="title"></textarea>' +
+        (pics.logo ? '<label class="k">Branding</label><div class="row-inline"><label><input type="checkbox" data-f="logo"> Use the app\'s logo as the title</label></div>' +
+          slider('logoHeight', 'Logo height', 60, 260, 2, s.logoHeight || 140) : '') +
+        '<label class="k">Paragraph</label><textarea rows="3" data-f="text"></textarea>' +
+        '<label class="k">Address</label><div class="addr"><span>drbuild.uk/</span><input type="text" data-f="path"></div>' +
+        '<label class="k">Layout</label><div>' + seg(id + '-layout', [['left', 'Words left'], ['panel', 'Centre panel']], s.layout) + '</div>' +
+        '<label class="k">Picture</label><div class="row-inline">' + seg(id + '-mode', [['inlaid', 'Inlaid'], ['full', 'Full screen']], s.mode) + '</div>' +
+        (choices.length > 1 ? '<label class="k">Which</label><select data-f="picture">' + choices.map(function (c) {
+          return '<option value="' + c + '"' + (c === s.picture ? ' selected' : '') + '>' + c + ' (' + pics[c].kind + ')</option>'; }).join('') + '</select>' : '') +
+        '<label class="k">Fit</label><div>' + seg(id + '-fit', [['contain', 'Whole picture'], ['cover', 'Fill space']], s.fit) + '</div>' +
+        slider('zoom', 'Zoom %', 30, 300, 1, s.zoom) +
+        slider('x', 'Move right', -80, 80, 1, s.x) +
+        slider('y', 'Move down', -80, 80, 1, s.y) +
+        '<label class="k">Frame</label><div class="row-inline"><label><input type="checkbox" data-f="frame"> Round and clip an inlaid picture</label></div>' +
+        slider('shade', 'Shade %', 0, 100, 1, Math.round((s.shade == null ? 1 : s.shade) * 100)) +
+        '<label class="k"></label><div><button data-reset>Reset this card</button></div>' +
+      '</div>' +
+      '<div class="current"><img loading="lazy" src="../../social/' + id + '.jpg" alt=""><span>The card on the site now, for comparison.</span></div>';
+    document.getElementById('cards').appendChild(sec);
+    var a = document.createElement('a');
+    a.href = '#c-' + id; a.textContent = nameOf(id);
+    document.getElementById('jump').appendChild(a);
+
+    fill(id);
+    sec.addEventListener('input', function (e) {
+      var t = e.target, f = t.dataset.f;
+      if (t.type === 'radio') {
+        var which = t.name.slice(id.length + 1);
+        state[id][which] = t.value;
+      } else if (f) {
+        var v = t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value;
+        if (f === 'shade') v = v / 100;
+        state[id][f] = v;
+        if (t.type === 'range') t.nextElementSibling.textContent = t.value;
+      }
+      render(id);
+      store();
+    });
+    sec.querySelector('[data-reset]').addEventListener('click', function () {
+      state[id] = Object.assign({}, DEFAULTS[id]);
+      fill(id); render(id); store();
+    });
+    new ResizeObserver(function () { scale(id); }).observe(sec.querySelector('.preview'));
+  }
+
+  // Puts the card's settings into its controls.
+  function fill(id) {
+    var s = state[id], sec = document.getElementById('c-' + id);
+    sec.querySelectorAll('[data-f]').forEach(function (el) {
+      var f = el.dataset.f, v = s[f];
+      if (el.type === 'checkbox') el.checked = !!v;
+      else if (el.type === 'range') { v = f === 'shade' ? Math.round((v == null ? 1 : v) * 100) : (v == null ? (f === 'zoom' ? 100 : f === 'logoHeight' ? 140 : 0) : v); el.value = v; el.nextElementSibling.textContent = v; }
+      else el.value = v == null ? '' : v;
+    });
+    ['layout', 'mode', 'fit'].forEach(function (k) {
+      sec.querySelectorAll('input[name="' + id + '-' + k + '"]').forEach(function (r) { r.checked = r.value === s[k]; });
+    });
+  }
+
+  function scale(id) {
+    var sec = document.getElementById('c-' + id), box = sec.querySelector('.preview');
+    sec.querySelector('.sc-card').style.transform = 'scale(' + box.clientWidth / 1200 + ')';
+  }
+
+  function render(id) {
+    var s = state[id], sec = document.getElementById('c-' + id), card = sec.querySelector('.sc-card');
+    sec.querySelector('[data-seg="' + id + '-mode"]').classList.toggle('off', s.layout === 'panel');
+    ShareCard.compose(card, s, PICS[id], BASE);
+    scale(id);
+    var box = card.querySelector('.sc-words'), lines = box ? +box.dataset.lines : 0, n = words(s.text);
+    var msg = n + ' words, ' + lines + ' line' + (lines === 1 ? '' : 's') + ' of paragraph';
+    var bad = lines > 3 || n > 20;
+    if (lines === 3 || (n > 15 && n <= 20)) msg += ' – over the usual two lines or 15 words';
+    if (card.dataset.warn) msg += ' – ' + card.dataset.warn;
+    var check = sec.querySelector('.check');
+    check.textContent = msg;
+    check.classList.toggle('bad', bad || !!card.dataset.warn);
+  }
+
+  ids.forEach(build);
+  // Measure once the type has loaded, so line counts and title sizes are right.
+  document.fonts.ready.then(function () { ids.forEach(render); store(); });
+
+  function payload() {
+    return JSON.stringify({ saved: new Date().toISOString(), cards: state }, null, 1);
+  }
+  document.getElementById('save').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([payload()], { type: 'application/json' }));
+    a.download = 'share-card-settings.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    document.getElementById('status').textContent = 'Saved share-card-settings.json to your downloads';
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    navigator.clipboard.writeText(payload()).then(function () {
+      document.getElementById('status').textContent = 'Settings copied';
+    }, function () { document.getElementById('status').textContent = 'Copy failed: use Save settings file'; });
+  });
+  document.getElementById('reset-all').addEventListener('click', function () {
+    if (!confirm('Reset every card to its defaults? Your changes in this browser will go.')) return;
+    ids.forEach(function (id) { state[id] = Object.assign({}, DEFAULTS[id]); fill(id); render(id); });
+    store();
+  });
+})();
+</script>
+</body>
+</html>

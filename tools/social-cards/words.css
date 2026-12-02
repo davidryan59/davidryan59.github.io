@@ -1,0 +1,55 @@
+/* The words on every share card: a title, a short paragraph and the page's
+   address, light on dark, in one type. words.js builds them. Every card
+   script links this file, so one change here restyles every card.
+
+   Two layouts, each with one job:
+     .sc-left   words down the left, the picture to their right. For an
+                explorer, a game, a paper or art, where the picture needs room.
+     .sc-panel  words in a dark panel at the centre of a full-bleed picture.
+                For a tiling, an audit or a guide, where the picture is a
+                texture.
+   The builder card's mosaic is the one card with neither.
+
+   The sizes are the Fractal Explorer card's, which David chose as the model
+   on 2026-12-02. */
+
+.sc-card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #141519; }
+.sc-picture { position: absolute; z-index: 1; }
+.sc-picture img { position: absolute; display: block; max-width: none; }
+.sc-framed { overflow: hidden; border-radius: 18px; box-shadow: 0 14px 40px rgba(0, 0, 0, .55); }
+
+.sc-ground {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 90% at 72% 50%, #262a31 0%, #1b1d22 55%, #141519 100%);
+}
+
+/* A picture that fills the card behind left-hand words gets this shade, so
+   the words sit on dark. */
+.sc-shade {
+  position: absolute; inset: 0; z-index: 9; pointer-events: none;
+  background: linear-gradient(90deg, rgba(20, 21, 25, .97) 0, rgba(20, 21, 25, .93) 36%, rgba(20, 21, 25, .35) 56%, transparent 72%);
+}
+
+.sc-words { position: absolute; z-index: 10; font-family: Georgia, "Times New Roman", serif; }
+.sc-words h1 {
+  margin: 0; font-size: 76px; font-weight: normal; line-height: 1.02; letter-spacing: 0;
+  color: #f3efe6; white-space: pre;
+}
+.sc-words p {
+  margin: 26px 0 0; font-size: 27px; line-height: 1.38; color: #cfc9bc;
+  white-space: pre-line; text-wrap: pretty;
+}
+.sc-words .sc-site { margin-top: 30px; font-size: 34px; color: #7fb0ee; white-space: nowrap; }
+/* A branded name stands in for the title, at the height its settings give. */
+.sc-words .sc-logo { display: block; width: auto; }
+.sc-panel .sc-logo { margin: 0 auto; }
+
+.sc-left { left: 72px; top: 50%; transform: translateY(-50%); width: 440px; }
+
+.sc-panel {
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  box-sizing: border-box; max-width: 800px; padding: 40px 60px 44px; text-align: center;
+  background: rgba(20, 21, 25, .9); border-radius: 26px; box-shadow: 0 10px 40px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.sc-panel p { text-wrap: balance; }

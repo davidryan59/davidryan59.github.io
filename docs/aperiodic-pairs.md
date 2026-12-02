@@ -26,12 +26,13 @@ needs exact arithmetic and the other a SAT solver.
 
 ```sh
 python3 tools/aperiodic-pairs/build_data.py   # needs cryptominisat5 on the PATH
-python3 tools/aperiodic-pairs/card.py         # needs Pillow; draws social/aperiodic-pairs.jpg
+node tools/aperiodic-pairs/card.js             # draws social/aperiodic-pairs.jpg
 ```
 
 `build_data.py` stops without writing if any small torus satisfies the
 Taylor–Socolar rules, since that would mean the encoding is wrong. The share
-card is drawn by `card.py`, not by `tools/social-cards/render.js`.
+card is drawn by `card.js` with the shared words, as
+[share-cards.md](share-cards.md) describes.
 
 ## What the pictures leave out
 

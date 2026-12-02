@@ -75,6 +75,7 @@ favicon.svg  favicon-32.png  apple-touch-icon.png   browsers look for these at t
 | `/noble` | The Noble Polyhedra video and other shared links | `redirects/noble.html` |
 | `/nonrup`, `/nopert` | Short addresses for the Nopert Polyhedra Explorer | `redirects/nonrup.html`, `redirects/nopert.html` |
 | `/tiles` | The paper, and the corner label of the tiling video | `redirects/tiles.html` |
+| `/hat`, `/spectre`, `/hat-extended` | The addresses on the three tilings' share cards | `redirects/hat.html`, `redirects/spectre.html`, `redirects/hat-extended.html` |
 | `/krinkle` | A short address for the Krinkle tab of the tiling explorer | `redirects/krinkle.html` |
 | `/puzzle` | A short address for the Tiling Puzzle | `redirects/puzzle.html` |
 | `/demos/hat/`, `/demos/spectre/`, `/demos/hat-extended/` | Shared links to the explorer, each with its settings after the `#`. The `index.html` form of each is a link too | `redirects/demos-*.html` |

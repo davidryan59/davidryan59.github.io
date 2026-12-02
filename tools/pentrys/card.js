@@ -1,63 +1,69 @@
-/* Draws social/pentrys.jpg, the 1200 x 630 share card for app/pentrys/, in
-   the style of the site's other cards: one full-bleed picture. The card is
-   the inside of a dark well, 22 columns wide. The game's title sits at the
-   top left, a glowing X falls on the right, and a stack of pieces of 3 to 5
-   squares fills the bottom, with special squares scattered through it.
+/* Draws social/pentrys.jpg, the 1200 x 630 share card for app/pentrys/: the
+   words down the left, as on every card, and to their right the inside of
+   the game's dark well, ten columns wide. A glowing X falls towards a stack
+   of pieces of 3 to 5 squares, with special squares scattered through it.
 
    Run from anywhere: node tools/pentrys/card.js [seed] [out.jpg]
    The seed picks how the stack is tiled; the default draws the card as
-   published. The pieces, colours, specials and title are drawn by the game's
-   own app/pentrys/draw.js, in its dark theme. It saves a JPEG at the best
-   quality under 300 KB, since WhatsApp shows no picture for anything larger.
-   It needs Playwright and its Chromium, as tools/social-cards/render.js does.
-   CHROMIUM names a browser binary to use instead. */
-const http = require('http'), fs = require('fs'), path = require('path');
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch (e) { ({ chromium } = require('../tiling-video/node_modules/playwright-core')); }
+   published. The pieces, colours and specials are drawn by the game's own
+   app/pentrys/draw.js, in its dark theme. */
+const path = require('path');
+const { card } = require('../social-cards/shoot');
 
-const ROOT = path.join(__dirname, '..', '..');
 const args = process.argv.slice(2);
 const SEED = args.length ? +args[0] : 7;
-const OUT = args[1] ? path.resolve(args[1]) : path.join(ROOT, 'social', 'pentrys.jpg');
-const MAX_BYTES = 300 * 1024;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const OUT = args[1] ? path.resolve(args[1]) : 'social/pentrys.jpg';
 
 const SCENE = {
-  cols: 22,
+  cols: 10,
   // The stack's height in each column, left to right. Low under the X.
-  heights: [4, 4, 3, 3, 4, 5, 5, 4, 3, 3, 4, 4, 3, 3, 2, 2, 2, 3, 4, 4, 5, 5],
+  heights: [3, 3, 4, 4, 3, 3, 2, 2, 3, 3],
   // The falling X: its box's left column and its lowest row, counted up from 0.
-  fall: { shape: 'X5', col: 14, row: 4, specials: [[2, 'bomb']] },
+  fall: { shape: 'X5', col: 6, row: 4, specials: [[2, 'bomb']] },
   // One special square each on this many pieces of the stack.
-  specials: [2, 3, 0, 'flood', 2, 'rowbomb', 3, 'deluge', 2, 0],
-  // The title fits this box, clear of the stack below it and the X to its right.
-  title: { left: 60, top: 28, w: 500, h: 300 },
+  specials: [2, 'flood', 0, 'rowbomb', 3],
   seed: SEED
 };
 
-const CARD = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-  body { position: relative; background: linear-gradient(#151b3d, #0a0d20); }
+const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="/tools/social-cards/words.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #141519; }
   canvas { position: absolute; display: block; }
+  #well { position: absolute; overflow: hidden; border-radius: 18px; background: linear-gradient(#151b3d, #0a0d20);
+          box-shadow: 0 14px 40px rgba(0, 0, 0, .55), inset 0 0 0 1.5px #2a3260; }
 </style></head><body>
-<canvas id="dots"></canvas>
+<div class="sc-ground"></div>
+<div id="well"><canvas id="dots"></canvas></div>
+<script src="/tools/social-cards/words.js"></script>
 <script src="/app/pentrys/pieces.js"></script>
 <script src="/app/pentrys/config.js"></script>
 <script src="/app/pentrys/rules.js"></script>
 <script src="/app/pentrys/title.js"></script>
 <script src="/app/pentrys/draw.js"></script>
 <script>
+  var words = ShareCard.words({
+    title: 'Pentrys',
+    text: 'Falling pieces of one to five squares, with bombs, floods and glass.',
+    path: 'pentrys'
+  });
   var P = Pentrys, Pieces = P.Pieces, Draw = P.Draw, S = ${JSON.stringify(SCENE)};
-  var W = 1200, H = 630, s = W / S.cols, DPR = 2;
   Draw.setTheme(false);
+
+  // The well fills the space right of the words: whole cells only, centred.
+  var space = ShareCard.pictureBox(words), s = Math.floor((space.right - space.left) / S.cols);
+  var rows = Math.floor((space.bottom - space.top) / s), W = S.cols * s, H = rows * s, DPR = 2;
+  var well = document.getElementById('well');
+  well.style.left = Math.round((space.left + space.right - W) / 2) + 'px';
+  well.style.top = Math.round((space.top + space.bottom - H) / 2) + 'px';
+  well.style.width = W + 'px'; well.style.height = H + 'px';
 
   function canvas(x, y) {
     var cv = document.createElement('canvas');
     cv.style.left = x + 'px'; cv.style.top = y + 'px';
-    document.body.appendChild(cv); return cv;
+    well.appendChild(cv); return cv;
   }
-  // Column c and row r, counted up from the bottom, to the card's pixels.
+  // Column c and row r, counted up from the bottom, to the well's pixels.
   function px(c) { return c * s; }
   function py(r) { return H - (r + 1) * s; }
 
@@ -95,6 +101,25 @@ const CARD = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
     }
     return out;
   }
+  // True when every empty pocket left holds at least three cells, the
+  // smallest piece. Without this the search wastes its steps on dead ends.
+  function pocketsFit() {
+    var seen = S.heights.map(function () { return []; });
+    for (var c0 = 0; c0 < S.cols; c0++) for (var r0 = 0; r0 < S.heights[c0]; r0++) {
+      if (owner[c0][r0] != null || seen[c0][r0]) continue;
+      var size = 0, todo = [[c0, r0]];
+      seen[c0][r0] = true;
+      while (todo.length) {
+        var q = todo.pop(); size++;
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+          var x = q[0] + d[0], y = q[1] + d[1];
+          if (inside(x, y) && owner[x][y] == null && !seen[x][y]) { seen[x][y] = true; todo.push([x, y]); }
+        });
+      }
+      if (size < 3) return false;
+    }
+    return true;
+  }
   var steps = 0;
   function solve() {
     var at = firstEmpty();
@@ -108,7 +133,7 @@ const CARD = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
       var id = placed.length;
       placed.push({ shape: tries[t][0], o: tries[t][1], cells: cells });
       cells.forEach(function (q) { owner[q[0]][q[1]] = id; });
-      if (solve()) return true;
+      if (pocketsFit() && solve()) return true;
       cells.forEach(function (q) { owner[q[0]][q[1]] = null; });
       placed.pop();
     }
@@ -156,43 +181,8 @@ const CARD = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
   fcells.forEach(function (q) { g.beginPath(); g.roundRect((q[0] + 2) * s + 4, (q[1] + 2) * s + 4, s - 8, s - 8, s * 0.2); g.fill(); });
   drawPiece(f.shape, 0, f.col, f.row, f.specials);
 
-  // The title, at the top left.
-  Draw.logo(canvas(S.title.left, S.title.top), S.title.w, S.title.h);
   document.body.dataset.ready = '1';
 </script>
 </body></html>`;
 
-function serve() {
-  const server = http.createServer((req, res) => {
-    const url = req.url.split(/[?#]/)[0];
-    if (url === '/__card.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(CARD); return; }
-    const file = path.join(ROOT, decodeURIComponent(url));
-    fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-      res.end(data);
-    });
-  });
-  return new Promise(resolve => server.listen(0, () => resolve(server)));
-}
-
-(async () => {
-  const server = await serve();
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
-  try {
-    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
-    const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
-    await page.goto('http://localhost:' + server.address().port + '/__card.html');
-    await page.waitForSelector('body[data-ready="1"]', { timeout: 15000 }).catch(() => {
-      throw new Error('the card did not draw: ' + (errors.join('; ') || 'no error reported'));
-    });
-    let quality = 90, shot;
-    do { shot = await page.screenshot({ type: 'jpeg', quality, scale: 'css' }); quality -= 5; } while (shot.length > MAX_BYTES && quality >= 50);
-    fs.writeFileSync(OUT, shot);
-    console.log(path.relative(process.cwd(), OUT), 'seed ' + SEED, Math.round(shot.length / 1024) + ' KB, quality ' + (quality + 5));
-  } finally {
-    await browser.close();
-    server.close();
-  }
-})();
+card({ html, out: OUT }).catch(e => { console.error(e); process.exit(1); });

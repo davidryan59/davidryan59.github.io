@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<title>Share card</title>
+<!-- One share card at 1200 x 630, chosen by ?card=<id>, built by compose.js
+     from card-settings.js and the pictures that pictures.js draws.
+     compose-render.js opens this page for each card and saves social/<id>.jpg.
+     It can pass other settings, such as a file saved by the editor, through
+     window.renderCard(id, settings). -->
+<link rel="stylesheet" href="words.css">
+<style>html, body { margin: 0; background: #141519; } body { width: 1200px; height: 630px; overflow: hidden; }</style>
+<script src="words.js"></script>
+<script src="compose.js"></script>
+<script src="card-settings.js"></script>
+<script src="renders/pictures/manifest.js"></script>
+</head>
+<body>
+<div id="card"></div>
+<script>
+  window.renderCard = function (id, settings) {
+    var card = document.getElementById('card'), s = settings || window.SHARE_CARD_SETTINGS[id];
+    if (!s) throw new Error('no settings for ' + id);
+    document.body.dataset.ready = '';
+    return ShareCard.compose(card, s, (window.SHARE_PICTURES || {})[id], 'renders/pictures/')
+      .then(function () { return document.fonts.ready; })
+      .then(function () {
+        document.body.dataset.warn = card.dataset.warn || '';
+        document.body.dataset.ready = '1';
+      });
+  };
+  var id = new URLSearchParams(location.search).get('card');
+  if (id) window.renderCard(id);
+</script>
+</body>
+</html>

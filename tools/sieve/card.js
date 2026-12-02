@@ -1,71 +1,55 @@
-/* Draws social/sieve.jpg, the 1200 x 630 share card for app/sieve/, in the
-   style of the site's other cards: one full-bleed picture, no text. It is the
-   page's own board, drawn by app/sieve/board.js in light mode: rows 30 wide,
-   with 2, 3, 5, 7, 11, 13, 17 and 19 chosen. Every grey number left in view is
-   below 23 x 23, so each one is prime, and they stand in the eight columns
-   under 1, 7, 11, 13, 17, 19, 23 and 29.
+/* Draws social/sieve.jpg, the 1200 x 630 share card for app/sieve/: the
+   words down the left, as on every card, and the page's own board, drawn by
+   app/sieve/board.js in its dark theme, to their right. The board is ten
+   wide with 2, 3, 5 and 7 chosen, so every grey number left in view is
+   below 11 x 11 and so is prime.
 
-   Run from anywhere: node tools/sieve/card.js [out.jpg]
-   It saves a JPEG at the best quality under 300 KB, since WhatsApp shows no
-   picture for anything larger. It needs Playwright and its Chromium, as
-   tools/social-cards/render.js does. CHROMIUM names a browser binary to use
-   instead. */
-const http = require('http'), fs = require('fs'), path = require('path');
-let chromium;
-try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('playwright-core')); }
+   Run from anywhere: node tools/sieve/card.js [out.jpg] */
+const path = require('path');
+const { card } = require('../social-cards/shoot');
 
-const ROOT = path.join(__dirname, '..', '..');
-const OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, 'social', 'sieve.jpg');
-const MAX_BYTES = 300 * 1024;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const OUT = process.argv[2] ? path.resolve(process.argv[2]) : 'social/sieve.jpg';
 
-const CARD = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
-  body { margin: 0; background: #fffdf8; }
-  canvas { display: block; width: 1200px; height: 630px; }
+const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="/tools/social-cards/words.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #141519; }
+  canvas, #back { position: absolute; display: block; border-radius: 18px; }
 </style></head><body>
-<canvas id="card"></canvas>
+<div class="sc-ground"></div>
+<div id="back"></div>
+<canvas id="board"></canvas>
+<script src="/tools/social-cards/words.js"></script>
 <script src="/app/sieve/model.js"></script>
 <script src="/app/sieve/board.js"></script>
 <script>
+  var words = ShareCard.words({
+    title: 'Sieve of\\nEratosthenes',
+    text: 'Choose your own primes, and watch each one colour its multiples.',
+    path: 'sieve'
+  });
+  // A square board, as tall as the space allows, centred in it.
+  var box = ShareCard.pictureBox(words), cv = document.getElementById('board');
+  var side = Math.min(box.right - box.left, box.bottom - box.top);
+  cv.style.left = Math.round((box.left + box.right - side) / 2) + 'px';
+  cv.style.top = Math.round((box.top + box.bottom - side) / 2) + 'px';
+  cv.style.width = side + 'px'; cv.style.height = side + 'px';
   var model = new Sieve.Model();
-  [2, 3, 5, 7, 11, 13, 17, 19].forEach(function (p) { model.choose(p); });
-  var board = new Sieve.Board(document.getElementById('card'), model, {});
+  [2, 3, 5, 7].forEach(function (p) { model.choose(p); });
+  var board = new Sieve.Board(cv, model, {});
+  board.setTheme(true);
   board.resize();
-  board.width = 30;
-  board.fit();
+  board.width = 10;
+  board.fit(10);
   board.render();
+  // The board draws the next row into its 12px bottom margin. Hide that
+  // margin, and let a plain panel in the board's colour stand behind it.
+  cv.style.clipPath = 'inset(0 0 12px 0)';
+  var back = document.getElementById('back');
+  ['left', 'top', 'width', 'height'].forEach(function (k) { back.style[k] = cv.style[k]; });
+  back.style.background = Sieve.css(board.theme.board);
+  setTimeout(function () { document.body.dataset.ready = '1'; }, 600);
 </script>
 </body></html>`;
 
-function serve() {
-  const server = http.createServer((req, res) => {
-    const url = req.url.split(/[?#]/)[0];
-    if (url === '/__card.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(CARD); return; }
-    const file = path.join(ROOT, decodeURIComponent(url));
-    fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-      res.end(data);
-    });
-  });
-  return new Promise(resolve => server.listen(0, () => resolve(server)));
-}
-
-(async () => {
-  const server = await serve();
-  let browser;
-  try { browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined }); }
-  catch (e) { browser = await chromium.launch({ channel: 'chrome' }); }
-  try {
-    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
-    await page.goto('http://localhost:' + server.address().port + '/__card.html');
-    await page.waitForTimeout(500);
-    let quality = 90, shot;
-    do { shot = await page.screenshot({ type: 'jpeg', quality, scale: 'css' }); quality -= 5; } while (shot.length > MAX_BYTES && quality >= 50);
-    fs.writeFileSync(OUT, shot);
-    console.log(path.relative(process.cwd(), OUT), Math.round(shot.length / 1024) + ' KB, quality ' + (quality + 5));
-  } finally {
-    await browser.close();
-    server.close();
-  }
-})();
+card({ html, out: OUT }).catch(e => { console.error(e); process.exit(1); });

@@ -3,7 +3,10 @@
    page's og:image names one of them, in social/.
 
    Run from anywhere: node tools/social-cards/render.js [card ...]
-   With no arguments it renders every card.
+   With no arguments it renders the builder card only. Every other card is
+   made by pictures.js, editor.html and compose-render.js, as
+   docs/share-cards.md describes; the old cards below stay until they are
+   removed, and run only when named.
 
    node tools/social-cards/render.js twitter-header renders David's 1500 x 500
    Twitter profile header from twitter-header-layout.json into
@@ -32,7 +35,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'social');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'social-cards-'));
 const MAX_BYTES = 300 * 1024;
-const CARDS = ['builder', 'hat', 'spectre', 'hat-extended', 'krinkle', 'puzzle', 'merge-fractals', 'moving-mondrian',
+const CARDS = ['builder'];
+const OLD_CARDS = ['hat', 'spectre', 'hat-extended', 'krinkle', 'puzzle', 'merge-fractals', 'moving-mondrian',
                'weth9', 'uniswap-v2', 'dai', 'permit2', 'cryptopunks', 'parfly', 'salary-loan', 'fractal'];
 // Cards drawn from their own words and diagram, with no picture from stage 1.
 const STANDALONE = ['parfly', 'salary-loan', 'fractal'];
