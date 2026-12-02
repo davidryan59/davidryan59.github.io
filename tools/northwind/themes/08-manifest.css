@@ -1,0 +1,52 @@
+/* 08 Manifest – graph paper, square corners, stencil labels, container orange. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+:root {
+  --bg: light-dark(#f1eee6, #121416);
+  --panel: light-dark(#fffdf7, #1a1d20);
+  --raised: light-dark(#f6f2e8, #202428);
+  --text: light-dark(#23272b, #d5d9dc);
+  --strong: light-dark(#121518, #f2f3f4);
+  --muted: light-dark(#6a6e70, #8e9599);
+  --rule: light-dark(#d9d3c4, #2c3236);
+  --accent: light-dark(#c2410c, #ff8a4c);
+  --accent-soft: light-dark(#fbe6d7, #3a2318);
+  --on-accent: #ffffff;
+  --good: light-dark(#2d6a3e, #7ccf8e);
+  --bad: light-dark(#b42318, #ff7a6e);
+  --shadow: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.5));
+  --grid: light-dark(rgba(120, 104, 70, 0.08), rgba(255, 255, 255, 0.03));
+}
+body { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+#main { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
+h1 { font-weight: 700; letter-spacing: -0.01em; text-transform: uppercase; font-size: 1.45rem; }
+h2, th, .tile .label, .pill, dl.fields dt, .chips button, #nav a, .button, button { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+h2 { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85rem; font-weight: 600; }
+.panel > h2 { padding-bottom: 8px; border-bottom: 2px solid var(--strong); }
+.num, td.num, .tile .value { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.back { background: var(--strong); color: light-dark(#e9e4d6, #121416); border: 0; font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; }
+.back:visited { color: light-dark(#e9e4d6, #121416); }
+#nav { background: var(--panel); border-right: 2px solid var(--strong); }
+#nav a { border-radius: 0; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; }
+#nav a[aria-current="page"] { background: var(--accent); color: #fff; }
+#nav .brand { display: flex; align-items: center; gap: 10px; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1rem; letter-spacing: 0.02em; color: var(--strong); }
+#nav .brand::before { content: ""; width: 28px; height: 20px; flex: none; background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); border: 2px solid var(--accent); }
+#nav .brand span { color: var(--accent); font-weight: 500; }
+#bar { background: var(--panel); border-bottom: 2px solid var(--strong); }
+.button, button, input[type="search"], input[type="text"], select, .chips button { border-radius: 0; }
+.button, button { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.82rem; }
+.panel, .tile, .tablewrap { border-radius: 0; border: 1px solid var(--strong); box-shadow: none; }
+.tile { border-style: dashed; border-width: 1.5px; position: relative; }
+.tile .label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; color: var(--accent); font-weight: 600; }
+.tile .value { font-weight: 600; letter-spacing: -0.02em; }
+.intro { background: var(--accent); color: #fff; border-color: var(--accent); }
+.intro strong { color: #fff; }
+.intro a { color: #fff; text-decoration: underline; }
+th { background: var(--strong); color: light-dark(#f1eee6, #121416); font-weight: 500; font-size: 0.72rem; }
+th button:hover { color: inherit; }
+.pill { border-radius: 0; border: 1.5px solid currentColor; background: transparent; text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.06em; }
+.chart .col i { background: var(--accent); border-radius: 0; }
+.chart .plot::before { background: repeating-linear-gradient(to top, var(--rule) 0 1px, transparent 1px 25%); }
+.hbars .track i { background: var(--accent); border-radius: 0; }
+.chips button[aria-pressed="true"] { background: var(--strong); color: var(--panel); border-color: var(--strong); }
+#nav .brand { flex-wrap: wrap; row-gap: 2px; }
+#nav .brand span { flex-basis: 100%; padding-left: 38px; font-size: 0.8rem; letter-spacing: 0.12em; }

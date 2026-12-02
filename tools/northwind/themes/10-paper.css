@@ -1,0 +1,53 @@
+/* 10 Paper – warm off-white, serif headings, almost no borders. */
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap');
+:root {
+  --bg: light-dark(#fbfaf7, #191919);
+  --panel: light-dark(#ffffff, #202020);
+  --raised: light-dark(#f7f6f3, #262626);
+  --text: light-dark(#37352f, #d4d4d1);
+  --strong: light-dark(#1f1e1b, #f1f1ef);
+  --muted: light-dark(#787774, #9b9a97);
+  --rule: light-dark(#ebe9e4, #2f2f2f);
+  --accent: light-dark(#2f6fb3, #6aa8e8);
+  --accent-soft: light-dark(#eef3f8, #1f2a36);
+  --on-accent: #ffffff;
+  --good: light-dark(#448361, #6fbf8f);
+  --bad: light-dark(#c4554d, #e88a82);
+  --shadow: light-dark(rgba(15, 15, 15, 0.05), rgba(0, 0, 0, 0.4));
+  --nav-w: 236px;
+}
+body { font-family: "Public Sans", system-ui, sans-serif; }
+h1, h2 { font-family: Newsreader, Georgia, serif; font-weight: 500; }
+h1 { font-size: 2.3rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; }
+.back { background: var(--raised); border-bottom: 0; color: var(--muted); font-family: Newsreader, Georgia, serif; font-size: 0.95rem; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--raised); border-right: 0; }
+#nav a { color: var(--text); border-radius: 6px; padding: 6px 12px; font-weight: 500; }
+#nav a:hover { background: light-dark(#efeee9, #2c2c2c); }
+#nav a[aria-current="page"] { background: light-dark(#eceae4, #303030); color: var(--strong); }
+#nav .brand { font-family: Newsreader, Georgia, serif; font-weight: 600; font-size: 1.3rem; color: var(--strong); }
+#nav .brand::before { content: "N"; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 9px; border: 1.5px solid var(--strong); border-radius: 4px; font-size: 1rem; vertical-align: 2px; }
+#nav .brand span { font-style: italic; font-weight: 400; }
+#bar { background: var(--bg); border-bottom: 0; }
+#bar input[type="search"] { background: var(--raised); border-color: transparent; }
+#main { padding-left: 56px; padding-right: 56px; }
+.button, button { border-radius: 6px; }
+.panel, .tile, .tablewrap { border: 0; border-radius: 6px; background: transparent; padding-left: 0; padding-right: 0; }
+.panel > h2 { border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+.panel .tablewrap { margin: 0; }
+.tiles { gap: 28px; }
+.tile { padding: 4px 0; border-left: 0; }
+.tile .label { font-size: 0.85rem; }
+.tile .value { font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: clamp(1.6rem, 5.4vw, 2.4rem); }
+a.tile:hover .value { color: var(--accent); }
+.intro { background: var(--raised); padding: 14px 18px; border-radius: 6px; }
+th { background: transparent; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.82rem; }
+td, th { padding-left: 6px; padding-right: 6px; }
+.pill { border-radius: 4px; font-weight: 500; }
+.chart .col i { background: light-dark(#6f9fd6, #4f86c4); border-radius: 3px 3px 0 0; }
+.chart .col:hover i { background: var(--accent); filter: none; }
+.hbars .track i { background: light-dark(#6f9fd6, #4f86c4); }
+.chips button { border-radius: 6px; }
+.chips button[aria-pressed="true"] { background: var(--strong); color: var(--bg); border-color: var(--strong); }
+@media screen and (max-width: 760px) { #main { padding-left: 14px; padding-right: 14px; } }

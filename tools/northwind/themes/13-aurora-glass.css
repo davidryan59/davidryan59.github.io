@@ -1,0 +1,53 @@
+/* 13 Aurora Glass – frosted panels over a soft colour mesh. */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+:root {
+  --bg: light-dark(#eef0f8, #0b0b18);
+  --panel: light-dark(rgba(255, 255, 255, 0.62), rgba(28, 28, 52, 0.55));
+  --raised: light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
+  --text: light-dark(#262a40, #dcdcf0);
+  --strong: light-dark(#101327, #ffffff);
+  --muted: light-dark(#5f6482, #a2a3c8);
+  --rule: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.10));
+  --line: light-dark(rgba(16, 19, 39, 0.08), rgba(255, 255, 255, 0.08));
+  --accent: light-dark(#4c46e0, #a7a2ff);
+  --accent-soft: light-dark(rgba(76, 70, 224, 0.10), rgba(167, 162, 255, 0.14));
+  --on-accent: #ffffff;
+  --good: light-dark(#138a5d, #6ee7b7);
+  --bad: light-dark(#cf2f5e, #ff8fb1);
+  --shadow: light-dark(rgba(60, 60, 120, 0.12), rgba(0, 0, 0, 0.45));
+}
+body {
+  font-family: Outfit, system-ui, sans-serif; font-size: 15px;
+  background:
+    radial-gradient(900px 600px at 0% 0%, light-dark(#c9d6ff, #2a1f6b) 0%, transparent 60%),
+    radial-gradient(800px 600px at 100% 10%, light-dark(#ffd6ec, #4a1650) 0%, transparent 60%),
+    radial-gradient(900px 700px at 60% 110%, light-dark(#c8f4ea, #0f3a4a) 0%, transparent 60%),
+    var(--bg);
+}
+h1 { font-weight: 600; letter-spacing: -0.02em; font-size: 1.8rem; }
+h2 { font-weight: 500; }
+.back { background: transparent; border-bottom: 1px solid var(--line); color: var(--muted); font-family: Outfit, sans-serif; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--panel); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border-right: 1px solid var(--rule); margin: 12px 0 12px 12px; border-radius: 20px; border: 1px solid var(--rule); box-shadow: 0 8px 32px var(--shadow); }
+#nav a { border-radius: 12px; color: var(--text); }
+#nav a:hover { background: var(--raised); }
+#nav a[aria-current="page"] { background: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.12)); color: var(--strong); box-shadow: 0 2px 10px var(--shadow); }
+#nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--strong); }
+#nav .brand::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff 0 8%, transparent 9%), linear-gradient(135deg, #7c74ff, #ff7ac3 60%, #6ee7d2); box-shadow: 0 2px 8px rgba(124, 116, 255, 0.5); }
+#bar { background: transparent; border-bottom: 0; }
+#bar input[type="search"] { background: var(--panel); border-color: var(--rule); border-radius: 999px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); padding-left: 16px; }
+.button, button { border-radius: 999px; background: var(--panel); border-color: var(--rule); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.button.primary, button.primary { background: linear-gradient(135deg, #5b54f0, #8a5cf6); border: 0; color: #fff; box-shadow: 0 4px 14px rgba(91, 84, 240, 0.4); }
+.panel, .tile, .tablewrap { background: var(--panel); border: 1px solid var(--rule); border-radius: 20px; -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 8px 32px var(--shadow); }
+.panel .tablewrap { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; border: 0; }
+.tile .value { font-weight: 600; letter-spacing: -0.02em; }
+.intro { background: light-dark(rgba(255, 255, 255, 0.45), rgba(124, 116, 255, 0.14)); }
+th { background: transparent; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.82rem; }
+th, td { border-bottom-color: var(--line); }
+.chart .plot::before { background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%); border-top-color: var(--line); }
+.chart .col i { background: linear-gradient(to top, #6f68ff, #c07bff); border-radius: 999px 999px 4px 4px; max-width: 26px; }
+.hbars .track i { background: linear-gradient(90deg, #6f68ff, #ff7ac3); border-radius: 999px; }
+.found { background: light-dark(rgba(255, 255, 255, 0.92), rgba(28, 28, 52, 0.95)); }
+.chips button[aria-pressed="true"] { background: light-dark(#fff, rgba(255, 255, 255, 0.16)); color: var(--strong); border-color: var(--rule); }
+@media screen and (max-width: 760px) { #nav { margin: 0; border-radius: 0; border-width: 1px 0 0; } }
+@media screen and (max-height: 480px) and (min-width: 600px) { #nav { margin: 0; border-radius: 0; } }

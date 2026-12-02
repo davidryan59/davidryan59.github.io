@@ -1,0 +1,52 @@
+/* 17 Broadsheet – salmon-cream paper, double rules, small capitals, claret. */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap');
+:root {
+  --bg: light-dark(#fbefe3, #17130f);
+  --panel: light-dark(#fdf5ec, #1e1915);
+  --raised: light-dark(#f6e4d3, #261f1a);
+  --text: light-dark(#33302e, #ddd3c9);
+  --strong: light-dark(#1a1817, #f7ede3);
+  --muted: light-dark(#6f655d, #a29587);
+  --rule: light-dark(#e0cdbb, #3a3029);
+  --accent: light-dark(#990f3d, #f2849f);
+  --accent-soft: light-dark(#f6dcd8, #3b1d26);
+  --on-accent: light-dark(#ffffff, #17130f);
+  --good: light-dark(#0d7680, #6fd0d8);
+  --bad: light-dark(#cc0000, #ff8a7a);
+  --shadow: transparent;
+}
+body { font-family: "Libre Franklin", system-ui, sans-serif; font-size: 14.5px; }
+h1, h2, .tile .value, #nav .brand { font-family: "Playfair Display", Georgia, serif; }
+h1 { font-weight: 700; font-size: 2.3rem; letter-spacing: -0.01em; }
+h2 { font-weight: 700; font-size: 1.2rem; }
+.back { background: var(--bg); border-bottom: 1px solid var(--strong); color: var(--muted); font-family: "Libre Franklin", sans-serif; font-variant: small-caps; letter-spacing: 0.04em; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--bg); border-right: 1px solid var(--rule); }
+#nav a { border-radius: 0; color: var(--text); font-weight: 500; border-bottom: 1px solid var(--rule); padding: 9px 4px; }
+#nav a:hover { background: transparent; color: var(--accent); }
+#nav a[aria-current="page"] { background: transparent; color: var(--accent); font-weight: 700; }
+#nav .brand { font-weight: 800; font-size: 1.55rem; line-height: 1.05; color: var(--strong); border-bottom: 4px double var(--strong); padding-bottom: 12px; }
+#nav .brand span { display: block; font-family: "Libre Franklin", sans-serif; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+#nav .credit { border-bottom: 0; }
+#bar { background: var(--bg); border-bottom: 4px double var(--strong); }
+#bar input[type="search"] { background: var(--panel); border-radius: 0; }
+.button, button { border-radius: 0; }
+.panel, .tile, .tablewrap { border-radius: 0; border: 0; border-top: 1px solid var(--strong); background: transparent; padding-left: 0; padding-right: 0; }
+.panel .tablewrap { margin: 0; border-top: 0; }
+.tiles { gap: 0; }
+.tile { padding: 12px 18px; border-left: 1px solid var(--rule); }
+.tile:first-child { border-left: 0; padding-left: 0; }
+.tile .label { font-variant: small-caps; letter-spacing: 0.05em; font-size: 0.9rem; color: var(--accent); font-weight: 600; }
+.tile .value { font-weight: 600; font-size: clamp(1.6rem, 5.4vw, 2.3rem); }
+.intro { background: transparent; border-top: 4px double var(--strong); }
+.intro p { font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; line-height: 1.5; }
+.intro strong { font-weight: 600; }
+th { background: transparent; color: var(--strong); text-transform: none; font-variant: small-caps; letter-spacing: 0.05em; font-size: 0.9rem; font-weight: 600; border-bottom: 1px solid var(--strong); }
+th:first-child, td:first-child { padding-left: 0; }
+td.primary a { color: var(--strong); }
+.pill { border-radius: 0; background: transparent; padding: 0; font-variant: small-caps; font-size: 0.85rem; letter-spacing: 0.04em; }
+.chart .col i { background: var(--accent); border-radius: 0; max-width: 30px; }
+.chart .plot::before { border-top: 0; }
+.hbars .track i { background: var(--accent); border-radius: 0; }
+.chips button { border-radius: 0; background: transparent; }
+.chips button[aria-pressed="true"] { background: var(--strong); color: var(--bg); border-color: var(--strong); }

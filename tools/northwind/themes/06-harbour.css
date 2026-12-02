@@ -1,0 +1,49 @@
+/* 06 Harbour – soft lavender-grey, borderless rounded cards, pill buttons. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+:root {
+  --bg: light-dark(#f1f1f6, #0e0e13);
+  --panel: light-dark(#ffffff, #17171f);
+  --raised: light-dark(#f6f6fa, #1e1e28);
+  --text: light-dark(#2b2b3a, #cfd0dc);
+  --strong: light-dark(#14142b, #f5f5fa);
+  --muted: light-dark(#70708a, #8c8ca3);
+  --rule: light-dark(#e7e7ef, #262633);
+  --accent: light-dark(#4f5bd5, #9ba4ff);
+  --accent-soft: light-dark(#ebecfb, #232547);
+  --on-accent: #ffffff;
+  --navy: light-dark(#1c1f4a, #e8e9ff);
+  --good: light-dark(#1a7f55, #5fd3a0);
+  --bad: light-dark(#c03a4b, #ff8d9b);
+  --shadow: light-dark(rgba(28, 31, 74, 0.06), rgba(0, 0, 0, 0.5));
+  --nav-w: 230px;
+}
+body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+h1 { font-weight: 600; letter-spacing: -0.02em; font-size: 1.75rem; }
+h2 { font-weight: 600; font-size: 1rem; }
+.back { background: var(--bg); border-bottom: 0; color: var(--muted); font-family: "Plus Jakarta Sans", sans-serif; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--bg); border-right: 0; padding-left: 16px; }
+#nav a { color: var(--text); border-radius: 10px; }
+#nav a:hover { background: light-dark(#e8e8f1, #1a1a23); }
+#nav a[aria-current="page"] { background: var(--panel); color: var(--strong); box-shadow: 0 1px 3px var(--shadow); font-weight: 600; }
+#nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--strong); }
+#nav .brand::before { content: ""; width: 26px; height: 26px; border-radius: 8px; background: radial-gradient(circle at 30% 120%, #9ba4ff 0 35%, transparent 36%), linear-gradient(135deg, #4f5bd5, #1c1f4a); }
+#bar { background: var(--bg); border-bottom: 0; }
+#bar input[type="search"] { background: var(--panel); border: 0; border-radius: 999px; padding-left: 16px; box-shadow: 0 1px 3px var(--shadow); }
+#main { padding-top: 8px; }
+.button, button { border-radius: 999px; border-color: transparent; box-shadow: 0 1px 3px var(--shadow); }
+.button.primary, button.primary { background: var(--navy); border-color: var(--navy); color: light-dark(#fff, #14142b); }
+.panel, .tile, .tablewrap { border: 0; border-radius: 18px; box-shadow: 0 1px 3px var(--shadow), 0 8px 24px var(--shadow); }
+.panel { padding: 20px; }
+.panel .tablewrap { margin: 0 -20px -20px; box-shadow: none; }
+.tile { padding: 18px 20px; }
+.tile .value { font-weight: 600; letter-spacing: -0.03em; }
+.intro { background: linear-gradient(135deg, light-dark(#e4e6ff, #22244a), light-dark(#f3e9ff, #2c2140)); }
+th { background: transparent; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.8rem; }
+td, th { border-bottom-color: light-dark(#efeff5, #23232e); }
+.chart .col i { background: var(--accent); border-radius: 999px 999px 0 0; max-width: 28px; }
+.hbars .track i { border-radius: 999px; }
+.pill { padding: 2px 10px; }
+.chips button { border: 0; background: var(--panel); }
+.chips button[aria-pressed="true"] { background: var(--navy); color: light-dark(#fff, #14142b); }
+input[type="search"], input[type="text"], select { border-radius: 12px; }

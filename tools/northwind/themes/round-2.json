@@ -1,0 +1,15 @@
+{
+  "intro": "Round 2 keeps the 10 themes you liked from round 1 (v02), ranked by how warmly you spoke of them. Each keeps its round 1 number. Dropped: 03 Geist, 05 Lime, 08 Manifest, 09 Swiss, 12 Spectrum, 14 Ticker, 16 Clay, 17 Broadsheet, 19 Access Reborn and 20 Blocks.",
+  "themes": [
+    { "id": "18", "said": "“That looks quite good actually. I like that one.”" },
+    { "id": "13", "said": "“Looks quite good. I'd like to see that.”" },
+    { "id": "04", "said": "“Sort of like my business theme.” The gradients were too strong; keep the rainbow strip.", "changed": "The banner and chart gradients now stay within blue and indigo. The rainbow strip at the top stays." },
+    { "id": "01", "said": "“Looks quite good, better than previously.”" },
+    { "id": "06", "said": "“Looks good.”" },
+    { "id": "11", "said": "“Quite good.”" },
+    { "id": "10", "said": "“Looks quite nice.” Charts need some colour.", "changed": "The sales chart and report bars are now blue, with a darker blue on hover." },
+    { "id": "02", "said": "“Looks nice, very similar to what we had before.”" },
+    { "id": "15", "said": "“Keep that.”" },
+    { "id": "07", "said": "“It's OK.”" }
+  ]
+}

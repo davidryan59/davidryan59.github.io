@@ -1,0 +1,66 @@
+/* 12 Spectrum – each section has its own colour, in the menu and on the tiles. */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap');
+:root {
+  --bg: light-dark(#f7f7fb, #111218);
+  --panel: light-dark(#ffffff, #191a22);
+  --raised: light-dark(#f4f5fa, #20212b);
+  --text: light-dark(#2a2c38, #d6d8e2);
+  --strong: light-dark(#14151f, #f6f7fb);
+  --muted: light-dark(#6b6e80, #9295a8);
+  --rule: light-dark(#e6e7ef, #2a2c38);
+  --accent: light-dark(#2d6cdf, #7ea9ff);
+  --accent-soft: light-dark(#e9f0fd, #1e2a46);
+  --on-accent: #ffffff;
+  --c1: light-dark(#2d6cdf, #7ea9ff);
+  --c2: light-dark(#e8772e, #ffad73);
+  --c3: light-dark(#18a06b, #5fdca8);
+  --c4: light-dark(#c13584, #ff86c6);
+  --c5: light-dark(#7a4fd6, #b79bff);
+  --c6: light-dark(#c99a06, #ffd451);
+  --c7: light-dark(#0e98b0, #62d5ea);
+  --good: light-dark(#18a06b, #5fdca8);
+  --bad: light-dark(#d33a3a, #ff8585);
+  --shadow: light-dark(rgba(20, 21, 31, 0.06), rgba(0, 0, 0, 0.5));
+}
+body { font-family: Figtree, system-ui, sans-serif; }
+h1 { font-weight: 800; letter-spacing: -0.02em; font-size: 1.7rem; }
+h2 { font-weight: 700; }
+.back { background: var(--panel); color: var(--muted); font-family: Figtree, sans-serif; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--panel); }
+#nav a { display: flex; align-items: center; gap: 10px; border-radius: 10px; color: var(--text); font-weight: 600; }
+#nav a[data-nav]::before { content: ""; width: 22px; height: 22px; flex: none; border-radius: 7px; background: var(--dot, var(--muted)); opacity: 0.9; }
+#nav a[data-nav="home"] { --dot: var(--c1); }
+#nav a[data-nav="orders"] { --dot: var(--c2); }
+#nav a[data-nav="customers"] { --dot: var(--c3); }
+#nav a[data-nav="products"] { --dot: var(--c4); }
+#nav a[data-nav="suppliers"] { --dot: var(--c5); }
+#nav a[data-nav="staff"] { --dot: var(--c6); }
+#nav a[data-nav="reports"] { --dot: var(--c7); }
+#nav a[data-nav="about"], #nav a[data-nav="more"] { --dot: var(--muted); }
+#nav a[aria-current="page"] { background: color-mix(in srgb, var(--dot) 14%, transparent); color: var(--strong); }
+#nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--strong); }
+#nav .brand::before { content: ""; width: 26px; height: 26px; border-radius: 8px; background: conic-gradient(#2d6cdf 0 25%, #e8772e 0 50%, #18a06b 0 75%, #c13584 0); }
+@media screen and (max-width: 760px) { #nav a { flex-direction: column; gap: 3px; } #nav a[data-nav]::before { width: 16px; height: 16px; border-radius: 5px; } }
+@media screen and (max-height: 480px) and (min-width: 600px) { #nav a[data-nav]::before { display: none; } }
+.button, button { border-radius: 10px; font-weight: 600; }
+.panel, .tile, .tablewrap { border-radius: 14px; box-shadow: 0 1px 2px var(--shadow); }
+.tile { --tc: var(--c1); background: color-mix(in srgb, var(--tc) 9%, var(--panel)); border-color: color-mix(in srgb, var(--tc) 25%, transparent); }
+.tile:nth-child(2) { --tc: var(--c2); }
+.tile:nth-child(3) { --tc: var(--c4); }
+.tile:nth-child(4) { --tc: var(--c5); }
+.tile .label { color: var(--tc); font-weight: 700; }
+.tile .value { font-weight: 800; letter-spacing: -0.03em; }
+.intro { background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 12%, var(--panel)), color-mix(in srgb, var(--c5) 12%, var(--panel)), color-mix(in srgb, var(--c4) 10%, var(--panel))); border: 1px solid var(--rule); }
+th { background: var(--raised); text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+.chart .col i { border-radius: 6px 6px 2px 2px; background: var(--c1); }
+.chart .col:nth-child(4n+2) i { background: var(--c5); }
+.chart .col:nth-child(4n+3) i { background: var(--c4); }
+.chart .col:nth-child(4n+4) i { background: var(--c2); }
+.hbars .track i { background: var(--c3); border-radius: 0 6px 6px 0; }
+.pill { font-weight: 700; }
+.pill.open { color: var(--c2); }
+.chips button { border-radius: 999px; }
+#nav a.narrow-only { display: none; }
+@media screen and (max-width: 760px) { #nav a.narrow-only { display: flex; } }
+@media screen and (max-height: 480px) and (min-width: 600px) { #nav a.narrow-only { display: flex; } }

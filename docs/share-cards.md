@@ -18,6 +18,7 @@ was set on 2026-12-02, with the Fractal Explorer card as the model.
 - [x] Editor with every card live: `tools/social-cards/editor.html`
 - [x] David set each card in the editor (2026-12-02); his settings are in `card-settings.js` and all 29 cards are in `social/`
 - [x] Short addresses `/hat`, `/spectre` and `/hat-extended` in `redirects/`
+- [x] Northwind card added in the Bridge theme: the words on Bridge navy, with the app's light home screen bleeding off the right edge. David chose it from six options (2026-12-02)
 - [ ] Redo the Parfly card's picture when the app is released: David finds the road picture below standard (2026-12-02)
 - [x] Old per-card scripts removed, and `cards.html` and `render.js` cut to the builder mosaic and the Twitter header (2026-12-02)
 

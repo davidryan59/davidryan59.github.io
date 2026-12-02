@@ -1,0 +1,52 @@
+/* 05 Lime – black sidebar, warm off-white page, lime accent. */
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap');
+:root {
+  --bg: light-dark(#f3f1ec, #101010);
+  --panel: light-dark(#ffffff, #191919);
+  --raised: light-dark(#f7f6f2, #222222);
+  --text: light-dark(#232323, #dedede);
+  --strong: light-dark(#0b0b0b, #ffffff);
+  --muted: light-dark(#6c6a65, #9a9894);
+  --rule: light-dark(#e4e1d9, #2c2c2c);
+  --accent: light-dark(#2a6a12, #d5f04c);
+  --accent-soft: light-dark(#eef7d3, #2a3112);
+  --on-accent: #0b0b0b;
+  --lime: #d5f04c;
+  --ink: #0b0b0b;
+  --good: light-dark(#2a7a33, #8ee08f);
+  --bad: light-dark(#c2372a, #ff8a7a);
+  --shadow: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.6));
+}
+body { font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+h1 { font-weight: 800; letter-spacing: -0.03em; font-size: 1.9rem; }
+h2 { font-weight: 700; letter-spacing: -0.01em; }
+.back { background: var(--ink); color: #a7a7a7; border-bottom: 1px solid #222; font-family: "Schibsted Grotesk", sans-serif; }
+.back:visited { color: #a7a7a7; }
+#nav { background: var(--ink); border-right: 0; }
+#nav a { color: #c9c9c9; border-radius: 8px; }
+#nav a:hover { background: #1c1c1c; }
+#nav a[aria-current="page"] { background: #1f1f1f; color: var(--lime); }
+#nav .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; letter-spacing: -0.02em; }
+#nav .brand::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--lime); box-shadow: inset -7px 0 0 #9cc12a; }
+#nav .brand span { color: #8d8d8d; font-weight: 500; }
+#nav .credit { color: #7d7d7d; }
+#bar { background: var(--bg); border-bottom-color: transparent; }
+#bar input[type="search"] { background: var(--panel); border-radius: 999px; padding-left: 16px; }
+.button.primary, button.primary { background: var(--lime); border-color: var(--lime); color: var(--ink); font-weight: 700; }
+.button, button { border-radius: 999px; }
+button.icon { border-radius: 50%; }
+.panel, .tile, .tablewrap { border-radius: 14px; border-color: var(--rule); }
+.tile .value { font-weight: 800; letter-spacing: -0.04em; font-size: clamp(1.4rem, 5.4vw, 2.1rem); }
+.tile:first-child { background: var(--ink); border-color: var(--ink); }
+.tile:first-child .value { color: var(--lime); }
+.tile:first-child .label, .tile:first-child .note { color: #b5b5b5; }
+.tile:first-child .note.up { color: #b8e86a; }
+.tile:first-child .note.down { color: #ff9a8a; }
+.intro { background: var(--lime); color: var(--ink); border: 0; }
+.intro strong { color: var(--ink); }
+.intro a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; font-weight: 600; }
+th { background: transparent; text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+.chart .col i { background: light-dark(var(--ink), var(--lime)); border-radius: 6px 6px 0 0; }
+.chart .col:hover i { background: light-dark(#5b7d10, #fff); filter: none; }
+.hbars .track i { background: light-dark(var(--ink), var(--lime)); }
+.chips button[aria-pressed="true"] { background: var(--strong); color: var(--panel); border-color: var(--strong); }

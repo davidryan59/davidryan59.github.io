@@ -1,0 +1,55 @@
+/* 14 Ticker – dense rows, monospace figures, amber highlights. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: light-dark(#eceef0, #07090b);
+  --panel: light-dark(#ffffff, #0e1216);
+  --raised: light-dark(#f4f5f6, #141a1f);
+  --text: light-dark(#1d2226, #c9d1d6);
+  --strong: light-dark(#000000, #f2f4f5);
+  --muted: light-dark(#5f676d, #7c878e);
+  --rule: light-dark(#d9dde0, #1e262c);
+  --accent: light-dark(#b45f00, #ffb000);
+  --accent-soft: light-dark(#fdf0dd, #2a1f06);
+  --on-accent: light-dark(#ffffff, #0a0a0a);
+  --good: light-dark(#0b7a3b, #2fe37a);
+  --bad: light-dark(#c41d1d, #ff4d4d);
+  --shadow: transparent;
+  --nav-w: 196px;
+}
+body { font: 13.5px/1.4 Barlow, system-ui, sans-serif; }
+.num, td.num, .tile .value, .chart .axis, .tile .note, .back, th, .pill { font-family: "Roboto Mono", ui-monospace, monospace; }
+h1 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.15rem; color: var(--accent); }
+h2 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; color: var(--accent); }
+.back { background: light-dark(#000, #000); color: #ffb000; border: 0; font-size: 0.72rem; padding-top: 3px; padding-bottom: 3px; }
+.back:visited { color: #ffb000; }
+#nav { background: var(--panel); padding: 8px 6px; gap: 0; }
+#nav a { border-radius: 0; padding: 6px 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; color: var(--text); border-left: 2px solid transparent; }
+#nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); border-left-color: var(--accent); }
+#nav .brand { font-family: "Roboto Mono", monospace; font-weight: 600; text-transform: uppercase; color: var(--accent); font-size: 0.95rem; letter-spacing: 0.02em; }
+#nav .brand::before { content: "▲ "; color: var(--good); font-size: 0.75em; }
+#nav .brand span { color: var(--muted); }
+#bar { background: var(--panel); padding-top: 6px; padding-bottom: 6px; }
+#main { padding: 12px 16px 30px; }
+.stack > * + * { margin-top: 10px; }
+.grid, .tiles { gap: 10px; }
+.button, button, input[type="search"], select { border-radius: 2px; min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
+button.icon { width: 30px; }
+.button.primary, button.primary { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.panel, .tile, .tablewrap { border-radius: 2px; padding: 10px 12px; }
+.panel .tablewrap { margin: 0 -12px -10px; }
+.panel > h2 { margin-bottom: 8px; }
+.tile { border-left: 3px solid var(--accent); }
+.tile .label { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; font-weight: 600; }
+.tile .value { font-weight: 500; font-size: clamp(1.1rem, 5vw, 1.55rem); }
+.intro { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); padding: 8px 12px; }
+th, td { padding: 4px 10px; }
+th { background: var(--raised); font-weight: 500; font-size: 0.7rem; }
+tbody tr:nth-child(even) td { background: light-dark(#f8f9fa, #11161b); }
+td.num { color: var(--strong); }
+.pill { border-radius: 0; background: transparent; padding: 0; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; }
+.pill::before { content: "● "; }
+.chart { height: clamp(150px, 22vh, 260px); }
+.chart .col i { background: var(--accent); border-radius: 0; }
+.chart .col:nth-last-child(1) i { background: var(--good); }
+.hbars .track i { background: var(--accent); border-radius: 0; }
+.chips button { border-radius: 2px; min-height: 26px; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }

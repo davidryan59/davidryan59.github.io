@@ -1,0 +1,44 @@
+/* 15 Counting House – money green on mint, rounded and friendly. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+:root {
+  --bg: light-dark(#f0f6f2, #0d1512);
+  --panel: light-dark(#ffffff, #141f1a);
+  --raised: light-dark(#f4f9f6, #1a2822);
+  --text: light-dark(#223029, #cfdcd5);
+  --strong: light-dark(#0e1f17, #f0f7f3);
+  --muted: light-dark(#5f7368, #88a195);
+  --rule: light-dark(#dbe8e0, #213129);
+  --accent: light-dark(#0b7a4b, #4fd69a);
+  --accent-soft: light-dark(#ddf2e6, #143526);
+  --on-accent: light-dark(#ffffff, #052016);
+  --deep: light-dark(#0b3d2a, #0a2a1d);
+  --good: light-dark(#0b7a4b, #4fd69a);
+  --bad: light-dark(#c0392b, #ff8b7e);
+  --shadow: light-dark(rgba(14, 31, 23, 0.07), rgba(0, 0, 0, 0.5));
+}
+body { font-family: "DM Sans", system-ui, sans-serif; }
+h1 { font-weight: 700; letter-spacing: -0.02em; font-size: 1.75rem; }
+h2 { font-weight: 700; }
+.back { background: var(--deep); color: #bfe3cf; border: 0; font-family: "DM Sans", sans-serif; }
+.back:visited { color: #bfe3cf; }
+#nav { background: var(--panel); }
+#nav a { border-radius: 12px; color: var(--text); font-weight: 500; }
+#nav a[aria-current="page"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+#nav .brand { display: flex; align-items: center; gap: 10px; color: var(--strong); font-weight: 700; }
+#nav .brand::before { content: "N"; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 0.95rem; font-weight: 700; }
+#bar { background: var(--panel); }
+.button, button { border-radius: 12px; }
+.button.primary, button.primary { font-weight: 600; }
+.panel, .tile, .tablewrap { border-radius: 16px; box-shadow: 0 2px 6px var(--shadow); border-color: transparent; }
+.tile { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: start; }
+.tile::before { content: ""; grid-row: 1 / span 3; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); box-shadow: inset 0 0 0 9px var(--accent-soft), inset 0 0 0 20px var(--accent); }
+.tile:nth-child(3)::before, .tile:nth-child(4)::before { background: light-dark(#fde7e3, #3a1c18); box-shadow: inset 0 0 0 9px light-dark(#fde7e3, #3a1c18), inset 0 0 0 20px var(--bad); }
+.tile .value { font-weight: 700; letter-spacing: -0.02em; }
+.intro { background: var(--deep); color: #dff2e7; border: 0; }
+.intro strong { color: #fff; }
+.intro a { color: #8ef0bf; text-decoration: underline; }
+th { background: var(--raised); text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+.chart .col i { background: var(--accent); border-radius: 8px 8px 0 0; }
+.hbars .track i { border-radius: 999px; }
+.chips button { border-radius: 999px; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }

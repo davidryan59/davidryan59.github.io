@@ -26,11 +26,12 @@ browser, so it needs no server and no account.
 - [x] Round 1: consistent record links, grouped search, sales periods, chart filters and a searchable product picker (2026-11-18)
 - [x] Browser workflow checks at all six sizes in both themes; invoice printed to A4 PDF (2026-11-18)
 - [ ] Try it on a real phone and a real iPad
-- [ ] Share card in `social/`, and `og:image` in `index.html`
+- [x] Bridge theme chosen from 20 candidates over two review rounds, and built in, with its fonts served from `fonts/` (2026-12-02) → [Theme](#theme)
+- [x] Share card `social/northwind.jpg`, and `og:image` in `index.html` and the short address (2026-12-02)
 - [x] Entry in `docs/inventory.md` and on the builder page, with light and dark static square thumbnails (2026-11-18; prepared locally)
 - [x] Top-left link to the builder page in all three layouts; the bottom-left credit stays (2026-11-18)
 - [ ] Address in `tools/check-addresses/addresses.json`, and in `docs/site-layout.md`
-- [ ] Short address `redirects/northwind.html`, if one is wanted
+- [x] Short address `redirects/northwind.html` (2026-12-02)
 - [x] Entry in the root `README.md` (2026-11-18)
 
 ## The sample and its licence
@@ -55,18 +56,51 @@ both:
 - **Some columns are left out.** The pictures, and the staff's home
   addresses, home phones and birth dates.
 
+## Theme
+
+The app wears **Bridge**: a navy frame round an ivory page, with gold
+markers. In dark mode the page turns night navy and the chart and links turn
+gold. Headings use Red Hat Display and text uses Red Hat Text, both served
+from `app/northwind/fonts/` so the app makes no call to a font service.
+David chose it on 2026-12-02, after two review rounds:
+
+- **Round 1** showed 20 themes, each drawn from a well-made product or from
+  Northwind's own story. David dropped the ten that were too strong, too
+  plain or too busy for software used all day.
+- **Round 2** showed the other ten, ranked by his round 1 notes, with Ledger's
+  gradients toned down and Paper's charts given colour. He chose 18 Bridge.
+
+**The other themes stay in reserve** in `tools/northwind/themes/`, one CSS
+file each, listed with a line on each in `themes.json`. `base.css` there is
+the neutral stylesheet the app had before Bridge, and every theme sits on
+top of it. To see any of them again, list their numbers in a new
+`themes/round-<n>.json` and run:
+
+```sh
+node tools/northwind/theme-review.js v04 3
+```
+
+It writes `tools/northwind/renders/theme-review-v04.html` to open from
+disk. Each screenshot opens that view live, and a theme picker sits in the
+live app's corner. To switch the app to another theme, put that theme's
+tokens in place of Bridge's in `style.css`, and its rules in place of the
+Bridge section.
+
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | `app/northwind/index.html` | The shell: menu, search box, buttons and the main panel |
-| `app/northwind/style.css` | Three layouts, the list tables, the forms, the charts and the print view |
+| `app/northwind/style.css` | The Bridge theme, three layouts, the list tables, the forms, the charts and the print view |
+| `app/northwind/fonts/` | Red Hat Display and Red Hat Text, latin subset, with their SIL Open Font License |
 | `app/northwind/data.js` | The seed data, built by `tools/northwind/build_data.py`. Do not edit |
 | `app/northwind/model.js` | Tables, sums, reports, search and the saved changes. No page code, so Node runs it |
 | `app/northwind/app.js` | The screens, the routing and the clicks |
 | `app/northwind/NOTICE.txt` | Microsoft's copyright and licence notice |
 | `tools/northwind/build_data.py` | Reads `instnwnd.sql` and writes `data.js` |
 | `tools/northwind/test.js` | Tests sums, storage, search, sales periods and product choices |
+| `tools/northwind/themes/` | The 20 candidate themes, the neutral `base.css` they sit on, and each review round's list |
+| `tools/northwind/theme-review.js` | Builds a theme review page: the app under each theme, screenshotted at home and orders in light and dark |
 | `tools/northwind/check-ui.js` | Checks the new flows in both themes at six sizes; writes screenshots and an invoice PDF to `renders/` |
 
 No libraries and no build step, as with every app in this repo.

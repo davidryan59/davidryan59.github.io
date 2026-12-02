@@ -32,7 +32,7 @@ const sizes = [[2560,1300], [1728,990], [820,1106], [1180,750], [393,659], [852,
       const customer = page.locator('#main td a[href^="#/customers/"]').first();
       assert.ok(await customer.count());
       const colour = await customer.evaluate(el => getComputedStyle(el).color);
-      assert.strictEqual(colour, theme === 'light' ? 'rgb(21, 82, 161)' : 'rgb(122, 166, 224)');
+      assert.strictEqual(colour, theme === 'light' ? 'rgb(29, 61, 122)' : 'rgb(226, 189, 107)');
       await fit();
       const bar = page.locator('.chart .col').last(), href = await bar.getAttribute('href');
       await bar.focus();

@@ -1,0 +1,40 @@
+/* 04 Ledger – soft shadows, blue-grey ground, indigo accent, gradient strip. */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+:root {
+  --bg: light-dark(#f6f8fb, #0b1220);
+  --panel: light-dark(#ffffff, #121a2b);
+  --raised: light-dark(#f6f8fa, #182237);
+  --text: light-dark(#30313d, #c9d1e0);
+  --strong: light-dark(#0a2540, #f3f6fb);
+  --muted: light-dark(#687385, #8792a6);
+  --rule: light-dark(#e3e8ee, #222d43);
+  --accent: light-dark(#5b4fe8, #9d94ff);
+  --accent-soft: light-dark(#f0eefe, #221f48);
+  --on-accent: #ffffff;
+  --good: light-dark(#0e7a4f, #56d6a0);
+  --bad: light-dark(#c4314b, #ff8197);
+  --shadow: light-dark(rgba(50, 50, 93, 0.10), rgba(0, 0, 0, 0.55));
+}
+body { font-family: "Hanken Grotesk", system-ui, sans-serif; }
+h1 { font-weight: 700; letter-spacing: -0.02em; font-size: 1.6rem; }
+h2 { font-weight: 600; }
+.back { position: relative; background: var(--panel); border-bottom: 0; color: var(--muted); font-family: "Hanken Grotesk", sans-serif; }
+.back:visited { color: var(--muted); }
+.back::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #5b4fe8, #9d5cf0 30%, #ff7aa2 60%, #ffb86b 80%, #4fc3f7); }
+#nav { background: var(--panel); border-right: 1px solid var(--rule); }
+#nav a { color: var(--text); font-weight: 500; border-radius: 6px; }
+#nav a[aria-current="page"] { background: transparent; color: var(--accent); font-weight: 600; }
+#nav .brand { display: flex; align-items: center; gap: 9px; color: var(--strong); font-weight: 700; }
+#nav .brand::before { content: "N"; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; color: #fff; font-size: 0.85rem; background: linear-gradient(135deg, #3b4fd8, #6f74f2); }
+#bar { background: var(--panel); border-bottom: 1px solid var(--rule); }
+.button, button { border-radius: 6px; box-shadow: 0 1px 1px var(--shadow); }
+.button.primary, button.primary { box-shadow: 0 2px 5px rgba(91, 79, 232, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+.panel, .tile, .tablewrap { border: 0; border-radius: 10px; box-shadow: 0 0 0 1px light-dark(rgba(50, 50, 93, 0.06), rgba(255, 255, 255, 0.05)), 0 2px 5px var(--shadow), 0 1px 1.5px var(--shadow); }
+.tile .value { color: var(--strong); letter-spacing: -0.02em; }
+.intro { color: #fff; background: linear-gradient(120deg, #3b4fd8 0%, #4f55e6 55%, #5f58ec 100%); }
+.intro strong { color: #fff; }
+.intro a { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+th { background: var(--raised); color: var(--muted); font-size: 0.72rem; }
+.chart .col i { background: linear-gradient(to top, #4a4fe0, #6f74f2); border-radius: 4px 4px 0 0; }
+.hbars .track i { background: linear-gradient(90deg, #4a4fe0, #6f74f2); }
+.pill { border-radius: 4px; }

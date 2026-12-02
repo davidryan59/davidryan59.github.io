@@ -1,0 +1,62 @@
+/* 01 Trade Wind – deep-sea sidebar, brass compass mark, serif numbers. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+:root {
+  --bg: light-dark(#f4f1ea, #0a171c);
+  --panel: light-dark(#fffdf8, #10232a);
+  --raised: light-dark(#f2ede3, #152d35);
+  --text: light-dark(#1f2a2e, #d5e1e2);
+  --strong: light-dark(#0b2b33, #f4f6f3);
+  --muted: light-dark(#67737a, #8ba2a7);
+  --rule: light-dark(#e5ddcf, #1e3841);
+  --accent: light-dark(#0d5f70, #5ccaca);
+  --accent-soft: light-dark(#e1eeee, #133c43);
+  --on-accent: light-dark(#ffffff, #05242a);
+  --good: light-dark(#2f7a3e, #79d08f);
+  --bad: light-dark(#b2382b, #f08f80);
+  --brass: light-dark(#a87a2a, #dcae5e);
+  --sea: light-dark(#0b3640, #071318);
+  --shadow: light-dark(rgba(11, 43, 51, 0.10), rgba(0, 0, 0, 0.5));
+  --nav-w: 232px;
+}
+body { font-family: "Instrument Sans", system-ui, sans-serif; }
+h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 2.1rem; letter-spacing: -0.01em; }
+h2 { font-weight: 600; letter-spacing: 0.01em; }
+
+.back { background: var(--sea); color: #9cc4c5; border-bottom: 1px solid rgba(255, 255, 255, 0.07); font-family: "Instrument Sans", sans-serif; }
+.back:visited { color: #9cc4c5; }
+#nav { background: var(--sea); border-right: 0; padding-top: 22px; }
+#nav a { color: #b9d0d1; }
+#nav a:hover { background: rgba(255, 255, 255, 0.06); }
+#nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.09); color: #fff; box-shadow: inset 3px 0 0 var(--brass); border-radius: 2px 8px 8px 2px; }
+#nav .brand { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 1.7rem; line-height: 1; color: #fff; margin-bottom: 22px; }
+#nav .brand::before {
+  content: ""; display: inline-block; width: 24px; height: 24px; margin-right: 9px; vertical-align: -3px; background: var(--brass);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z'/%3E%3Cpath opacity='.55' d='M19.8 4.2l-4.6 7.1-1.3-1.3zM4.2 19.8l4.6-7.1 1.3 1.3zM4.2 4.2l7.1 4.6-1.3 1.3zM19.8 19.8l-7.1-4.6 1.3-1.3z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z'/%3E%3Cpath opacity='.55' d='M19.8 4.2l-4.6 7.1-1.3-1.3zM4.2 19.8l4.6-7.1 1.3 1.3zM4.2 4.2l7.1 4.6-1.3 1.3zM19.8 19.8l-7.1-4.6 1.3-1.3z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#nav .brand span { display: block; margin: 6px 0 0 33px; font-family: "Instrument Sans", sans-serif; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--brass); }
+#nav .credit { color: #7f9fa3; border-top: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0; padding-top: 14px; }
+
+#bar { background: var(--panel); }
+.button.primary, button.primary { background: var(--accent); border-color: var(--accent); }
+.panel, .tile, .tablewrap { border-radius: 4px; box-shadow: 0 1px 2px var(--shadow); }
+.tile { border-top: 2px solid var(--brass); }
+.tile .value { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(1.6rem, 5.4vw, 2.3rem); letter-spacing: 0; }
+.tile .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem; font-weight: 600; }
+.intro {
+  position: relative; overflow: hidden; color: #e3eeee; border: 0;
+  background: linear-gradient(115deg, var(--sea) 0%, light-dark(#0d5f70, #0f3e48) 100%);
+}
+.intro::after {
+  content: ""; position: absolute; right: -10px; top: 50%; width: 260px; height: 120px; transform: translateY(-50%); opacity: 0.22; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 120' fill='none' stroke='%23dcae5e' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 30h150c25 0 25-28 0-28'/%3E%3Cpath d='M40 60h190c28 0 28 32 0 32'/%3E%3Cpath d='M20 90h110c20 0 20 22 0 22'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.intro p { position: relative; z-index: 1; max-width: 75%; }
+.intro a { color: var(--brass); color: #e7bd6f; text-decoration: underline; text-underline-offset: 0.2em; }
+.intro strong { color: #fff; font-weight: 600; }
+.chart .col i { background: linear-gradient(to top, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--brass))); border-radius: 2px 2px 0 0; }
+.hbars .track i { background: var(--accent); }
+th { background: transparent; letter-spacing: 0.1em; font-size: 0.7rem; border-bottom: 1px solid var(--brass); color: var(--muted); }
+.pill { border-radius: 3px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; }
+.chips button[aria-pressed="true"] { background: var(--sea); color: #fff; border-color: var(--sea); }
+@media screen and (max-width: 760px) { .intro p { max-width: none; } .intro::after { display: none; } }

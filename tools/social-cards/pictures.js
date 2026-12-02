@@ -781,6 +781,57 @@ CAPTURES.parfly = async () => {
   await done(icon);
 };
 
+// The app's home screen in its Bridge theme, as a window with rounded
+// corners and a shadow: one in light mode and one in dark.
+CAPTURES.northwind = async () => {
+  for (const theme of ['light', 'dark']) {
+    const app = await newPage({ w: 1100, h: 720, theme, scheme: theme });
+    await app.goto(base + '/app/northwind/');
+    await app.waitForFunction(() => document.querySelector('#main .page'));
+    await app.addStyleTag({ content: '.back { display: none !important; }' });
+    await app.evaluate(() => document.fonts.ready);
+    await app.waitForTimeout(300);
+    const src = 'data:image/png;base64,' + (await app.screenshot()).toString('base64');
+    await done(app);
+    const page = await htmlPage('northwind-' + theme, HEAD + `<style>
+  #wrap { position: absolute; left: 0; top: 0; padding: 50px; }
+  #wrap img { display: block; width: 1100px; border-radius: 18px;
+              box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 30px 70px rgba(0, 0, 0, .6), 0 4px 12px rgba(0, 0, 0, .4); }
+</style></head><body><div id="wrap"><img src="${src}"></div><script>
+  var im = document.querySelector('img'); (im.complete ? Promise.resolve() : new Promise(function (r) { im.onload = r; })).then(function () { document.body.dataset.ready = '1'; });</script></body></html>`, { w: 1200, h: 820 });
+    await object(page, '#wrap', 'northwind', 'dashboard-' + theme);
+    await done(page);
+    // The same screen filling the card, for words on a shade over it. A
+    // wider window shows more of the dashboard at card size.
+    const wide = await newPage({ w: 1500, h: 788, theme, scheme: theme });
+    await wide.goto(base + '/app/northwind/');
+    await wide.waitForFunction(() => document.querySelector('#main .page'));
+    await wide.addStyleTag({ content: '.back { display: none !important; }' });
+    await wide.evaluate(() => document.fonts.ready);
+    await wide.waitForTimeout(300);
+    const full = 'data:image/png;base64,' + (await wide.screenshot()).toString('base64');
+    await done(wide);
+    const fill = await htmlPage('northwind-screen-' + theme, HEAD + `<style>img { display: block; width: 1200px; height: 630px; }</style>
+</head><body><img src="${full}"><script>
+  var im = document.querySelector('img'); (im.complete ? Promise.resolve() : new Promise(function (r) { im.onload = r; })).then(function () { document.body.dataset.ready = '1'; });</script></body></html>`);
+    await scene(fill, 'northwind', 'screen-' + theme);
+    await done(fill);
+    // The screen bleeding off the right edge of a Bridge-navy card, fading
+    // into the navy where the words sit.
+    const navy = theme === 'light' ? '#0f1d36' : '#060b15';
+    const bleed = await htmlPage('northwind-bleed-' + theme, HEAD + `<style>
+  body { background: radial-gradient(ellipse 60% 80% at 20% 45%, ${theme === 'light' ? '#16284a' : '#0c1426'} 0%, ${navy} 70%); }
+  img { position: absolute; left: 430px; top: 56px; width: 1100px; border-radius: 16px 0 0 0;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 90px, #000 220px);
+        mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 90px, #000 220px);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+</style></head><body><img src="${full}"><script>
+  var im = document.querySelector('img'); (im.complete ? Promise.resolve() : new Promise(function (r) { im.onload = r; })).then(function () { document.body.dataset.ready = '1'; });</script></body></html>`);
+    await scene(bleed, 'northwind', 'bleed-' + theme);
+    await done(bleed);
+  }
+};
+
 /* --------------------------------------------------------------- papers */
 
 const PAPERS = { 'undecanope-paper': 'undecanope', 'polygonal-spectre-paper': 'polygonal-spectre', 'monotile-clusters-paper': 'monotile-clusters' };

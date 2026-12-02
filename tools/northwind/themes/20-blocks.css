@@ -1,0 +1,57 @@
+/* 20 Blocks – thick outlines, solid offset shadows, bright fills. */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root {
+  --bg: light-dark(#fff8e8, #141414);
+  --panel: light-dark(#ffffff, #1e1e1e);
+  --raised: light-dark(#fff3d1, #2a2a2a);
+  --text: light-dark(#121212, #ececec);
+  --strong: light-dark(#000000, #ffffff);
+  --muted: light-dark(#555048, #a8a8a8);
+  --rule: light-dark(#121212, #e8e8e8);
+  --edge: light-dark(#121212, #ffd23f);
+  --accent: light-dark(#2f5bff, #8aa4ff);
+  --accent-soft: light-dark(#dfe6ff, #26304f);
+  --on-accent: #121212;
+  --yellow: #ffd23f;
+  --pink: #ff8fab;
+  --mint: #7ee8b5;
+  --lilac: #b9a3ff;
+  --good: light-dark(#0a7a3f, #7ee8b5);
+  --bad: light-dark(#d3122b, #ff8fab);
+  --shadow: transparent;
+}
+body { font-family: "Space Grotesk", system-ui, sans-serif; }
+h1 { font-weight: 700; letter-spacing: -0.02em; font-size: 2rem; }
+h2 { font-weight: 700; }
+.back { background: var(--yellow); color: #121212; border-bottom: 2px solid var(--rule); font-family: "Space Grotesk", sans-serif; font-weight: 600; }
+.back:visited { color: #121212; }
+#nav { background: var(--bg); border-right: 2px solid var(--rule); gap: 6px; }
+#nav a { border: 2px solid transparent; border-radius: 10px; color: var(--text); font-weight: 600; }
+#nav a:hover { border-color: var(--rule); background: var(--panel); }
+#nav a[aria-current="page"] { background: var(--yellow); color: #121212; border-color: #121212; box-shadow: 3px 3px 0 var(--edge); }
+#nav .brand { font-weight: 700; font-size: 1.3rem; letter-spacing: -0.02em; color: var(--strong); }
+#nav .brand::before { content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -3px; background: var(--pink); border: 2px solid #121212; border-radius: 50%; box-shadow: 2px 2px 0 var(--edge); }
+#nav .brand:hover { border-color: transparent; background: none; }
+#bar { background: var(--bg); border-bottom: 2px solid var(--rule); }
+input[type="search"], input[type="text"], select { border: 2px solid var(--rule); border-radius: 10px; }
+#bar input[type="search"] { background: var(--panel); }
+.button, button { border: 2px solid var(--rule); border-radius: 10px; font-weight: 700; box-shadow: 3px 3px 0 var(--edge); }
+.button:active, button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--edge); }
+.button.primary, button.primary { background: var(--yellow); border-color: #121212; color: #121212; }
+th button, button.link { box-shadow: none; border: 0; }
+.panel, .tile, .tablewrap { border: 2px solid var(--rule); border-radius: 14px; box-shadow: 5px 5px 0 var(--edge); }
+.panel .tablewrap { box-shadow: none; border: 0; }
+.tile { --fill: var(--yellow); background: var(--fill); color: #121212; border-color: #121212; }
+.tile:nth-child(2) { --fill: var(--mint); }
+.tile:nth-child(3) { --fill: var(--pink); }
+.tile:nth-child(4) { --fill: var(--lilac); }
+.tile .label, .tile .note, .tile .note.up, .tile .note.down, .tile .note.alert { color: #121212; }
+.tile .label { font-weight: 700; }
+.tile .value { color: #121212; font-weight: 700; letter-spacing: -0.03em; }
+.intro { background: var(--accent-soft); }
+th { background: var(--raised); color: var(--strong); border-bottom: 2px solid var(--rule); font-weight: 700; }
+.chart .col i { background: var(--accent); border: 2px solid var(--rule); border-bottom: 0; border-radius: 6px 6px 0 0; }
+.hbars .track i { background: var(--pink); border: 2px solid var(--rule); border-radius: 0 6px 6px 0; }
+.pill { border: 2px solid currentColor; background: transparent; }
+.chips button { box-shadow: 2px 2px 0 var(--edge); }
+.chips button[aria-pressed="true"] { background: var(--yellow); color: #121212; }

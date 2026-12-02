@@ -1,0 +1,48 @@
+/* 16 Clay – cream and terracotta, serif headings. */
+@import url('https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap');
+:root {
+  --bg: light-dark(#f4efe6, #1b1815);
+  --panel: light-dark(#fbf8f2, #24201c);
+  --raised: light-dark(#efe8dc, #2c2722);
+  --text: light-dark(#3b332c, #dcd3c8);
+  --strong: light-dark(#211b16, #f6efe6);
+  --muted: light-dark(#7a6e62, #a3968a);
+  --rule: light-dark(#e3d9ca, #38312b);
+  --accent: light-dark(#b8532a, #e88a5f);
+  --accent-soft: light-dark(#f6e3d8, #3d2a20);
+  --on-accent: light-dark(#ffffff, #1b1815);
+  --good: light-dark(#4f7a3a, #9bcf7f);
+  --bad: light-dark(#b23a2a, #ff9a85);
+  --shadow: light-dark(rgba(60, 40, 20, 0.07), rgba(0, 0, 0, 0.45));
+}
+body { font-family: Karla, system-ui, sans-serif; font-size: 15.5px; }
+h1, h2, .tile .value, #nav .brand { font-family: "Source Serif 4", Georgia, serif; }
+h1 { font-weight: 500; font-size: 2.1rem; letter-spacing: -0.01em; }
+h2 { font-weight: 600; font-size: 1.15rem; }
+.back { background: var(--bg); color: var(--muted); border-bottom: 1px solid var(--rule); font-family: "Source Serif 4", Georgia, serif; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--bg); border-right: 1px solid var(--rule); }
+#nav a { border-radius: 8px; color: var(--text); font-weight: 600; }
+#nav a:hover { background: var(--raised); }
+#nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+#nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.35rem; color: var(--strong); }
+#nav .brand::before {
+  content: ""; width: 24px; height: 24px; background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c1 3 4 5 8 5-1 4-3 7-8 9-5-2-7-5-8-9 4 0 7-2 8-5zM11 17h2v5h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c1 3 4 5 8 5-1 4-3 7-8 9-5-2-7-5-8-9 4 0 7-2 8-5zM11 17h2v5h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#nav .brand span { font-style: italic; font-weight: 400; color: var(--accent); }
+#bar { background: var(--bg); }
+#bar input[type="search"] { background: var(--panel); }
+.button, button { border-radius: 8px; font-weight: 600; }
+.panel, .tile, .tablewrap { border-radius: 10px; box-shadow: 0 1px 2px var(--shadow); }
+.tile .value { font-weight: 500; font-size: clamp(1.5rem, 5.4vw, 2.2rem); }
+.intro { background: var(--accent); color: light-dark(#fff8f2, #1b1815); border: 0; }
+.intro strong { color: inherit; font-weight: 700; }
+.intro a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+th { background: var(--raised); text-transform: none; letter-spacing: 0; font-size: 0.84rem; font-weight: 700; }
+.chart .col i { background: var(--accent); border-radius: 4px 4px 0 0; }
+.chart .col:nth-child(odd) i { background: color-mix(in srgb, var(--accent) 75%, var(--panel)); }
+.pill { font-weight: 700; }
+#nav .brand { flex-wrap: wrap; row-gap: 0; line-height: 1.1; }
+#nav .brand span { flex-basis: 100%; padding-left: 34px; font-size: 1.05rem; }

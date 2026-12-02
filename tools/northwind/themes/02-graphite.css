@@ -1,0 +1,49 @@
+/* 02 Graphite – compact, near-monochrome, one indigo accent. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root {
+  --bg: light-dark(#fbfbfc, #0e0f11);
+  --panel: light-dark(#ffffff, #141518);
+  --raised: light-dark(#f3f4f6, #1b1c20);
+  --text: light-dark(#3a3f47, #c9ced8);
+  --strong: light-dark(#0f1012, #f7f8f8);
+  --muted: light-dark(#6c717a, #858a94);
+  --rule: light-dark(#e8e9ec, #222429);
+  --accent: light-dark(#5e6ad2, #8d96ff);
+  --accent-soft: light-dark(#eef0fd, #1f2140);
+  --on-accent: #ffffff;
+  --good: light-dark(#1f8a4c, #4cc38a);
+  --bad: light-dark(#c9372c, #eb6b6b);
+  --shadow: light-dark(rgba(15, 16, 18, 0.06), rgba(0, 0, 0, 0.6));
+  --nav-w: 220px;
+}
+body { font: 14px/1.45 Inter, system-ui, sans-serif; letter-spacing: -0.006em; font-feature-settings: "cv11", "ss01"; }
+h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-size: 0.92rem; font-weight: 600; }
+.back { background: var(--bg); border-bottom: 1px solid var(--rule); color: var(--muted); font-family: Inter, sans-serif; font-size: 0.78rem; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--bg); border-right: 1px solid var(--rule); gap: 1px; }
+#nav a { padding: 6px 10px; border-radius: 6px; font-size: 0.88rem; color: var(--text); }
+#nav a[aria-current="page"] { background: var(--raised); color: var(--strong); }
+#nav .brand { display: flex; align-items: center; gap: 9px; font-size: 0.95rem; font-weight: 600; }
+#nav .brand::before { content: ""; width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(135deg, #8d96ff, #5e6ad2 55%, #3b43a8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); }
+#nav .brand span { font-weight: 500; }
+#bar { background: var(--bg); padding-top: 8px; padding-bottom: 8px; }
+#bar input[type="search"] { background: var(--panel); min-height: 32px; }
+.button, button { min-height: 32px; padding: 5px 12px; border-radius: 6px; font-size: 0.88rem; }
+.button.primary, button.primary { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+button.icon { width: 32px; }
+#main { background: var(--bg); }
+.panel, .tile, .tablewrap { border-radius: 10px; box-shadow: 0 1px 1px var(--shadow); }
+.tile .label { font-size: 0.8rem; }
+.tile .value { font-weight: 600; letter-spacing: -0.025em; font-size: clamp(1.2rem, 5vw, 1.55rem); }
+.intro { background: var(--panel); border: 1px solid var(--rule); background-image: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%); }
+th { background: transparent; text-transform: none; letter-spacing: 0; font-size: 0.8rem; font-weight: 500; }
+td, th { padding: 8px 12px; }
+.pill { border-radius: 6px; font-weight: 500; padding: 1px 8px 1px 18px; position: relative; background: var(--raised); color: var(--text); }
+.pill::before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--muted); }
+.pill.shipped::before, .pill.ok::before { background: var(--good); }
+.pill.open::before { background: var(--accent); }
+.pill.late::before, .pill.low::before { background: var(--bad); }
+.pill.shipped, .pill.ok, .pill.open, .pill.late, .pill.low { color: var(--text); }
+.chips button { min-height: 28px; border-radius: 6px; }
+.chart .col i { border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--accent) 85%, transparent); }

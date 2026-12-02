@@ -3,22 +3,30 @@
    upright   a tab bar along the bottom, for a phone or a narrow window
    short     a slim side rail, for a phone held sideways
    The shell fills the window and only the main panel scrolls. */
+/* The Bridge theme, chosen 2026-12-02: a navy frame round an ivory page,
+   with gold markers. The other candidate themes are kept, unused, in
+   tools/northwind/themes/. Red Hat Display and Red Hat Text are served from
+   fonts/, under the SIL Open Font License in fonts/OFL.txt. */
+@font-face { font-family: "Red Hat Display"; font-weight: 500 800; font-display: swap; src: url(fonts/red-hat-display.woff2) format("woff2"); }
+@font-face { font-family: "Red Hat Text"; font-weight: 400 600; font-display: swap; src: url(fonts/red-hat-text.woff2) format("woff2"); }
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f3f4f7, #111216);
-  --panel: light-dark(#ffffff, #1a1c22);
-  --raised: light-dark(#f7f8fa, #22252d);
-  --text: light-dark(#22252c, #dcdee4);
-  --strong: light-dark(#0f1115, #f4f5f8);
-  --muted: light-dark(#626b7a, #969dab);
-  --rule: light-dark(#e1e4ea, #2d313a);
-  --accent: light-dark(#1552a1, #7aa6e0);
-  --accent-soft: light-dark(#e8f0fb, #1d2a3d);
-  --on-accent: light-dark(#ffffff, #0d1117);
-  --good: light-dark(#17703f, #63cf97);
+  --bg: light-dark(#f7f5ef, #0b1220);
+  --panel: light-dark(#ffffff, #111a2c);
+  --raised: light-dark(#f4f1e8, #172238);
+  --text: light-dark(#243047, #d3dae8);
+  --strong: light-dark(#0f1d36, #f5f2ea);
+  --muted: light-dark(#66708a, #8a97b0);
+  --rule: light-dark(#e6e1d3, #1f2b44);
+  --accent: light-dark(#1d3d7a, #e2bd6b);
+  --accent-soft: light-dark(#e8edf7, #2a2716);
+  --on-accent: light-dark(#ffffff, #0b1220);
+  --navy: light-dark(#0f1d36, #060b15);
+  --gold: #c9a24c;
+  --good: light-dark(#1d7a50, #6fd6a0);
   --warn: light-dark(#8a5200, #e0a860);
-  --bad: light-dark(#b3261e, #f28b82);
-  --shadow: light-dark(rgba(16, 24, 40, 0.08), rgba(0, 0, 0, 0.5));
+  --bad: light-dark(#b03030, #ff8f8f);
+  --shadow: light-dark(rgba(15, 29, 54, 0.08), rgba(0, 0, 0, 0.5));
   --nav-w: 216px;
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -345,6 +353,44 @@ a.card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .product-choices button small { display: block; color: var(--muted); font-size: 0.75rem; }
 .product-choices button.on, .product-choices button:hover { background: var(--accent-soft); }
 .print-only { display: none; }
+
+/* ---- Bridge: the navy frame, gold markers and Red Hat type ---- */
+body { font-family: "Red Hat Text", system-ui, sans-serif; background: var(--navy); }
+h1, h2, .tile .value, #nav .brand { font-family: "Red Hat Display", system-ui, sans-serif; }
+h1 { font-weight: 700; letter-spacing: -0.01em; font-size: 1.75rem; }
+h2 { font-weight: 700; }
+.back { background: var(--navy); color: #aeb9cf; border: 0; font-family: "Red Hat Text", sans-serif; }
+.back:visited { color: #aeb9cf; }
+#nav { background: var(--navy); border-right: 0; }
+#nav a { color: #c5cee0; border-radius: 6px; }
+#nav a:hover { background: rgba(255, 255, 255, 0.06); }
+#nav a[aria-current="page"] { background: rgba(201, 162, 76, 0.14); color: #f1d999; }
+#nav a[aria-current="page"]::after { content: ""; float: right; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--gold); }
+@media screen and (max-width: 760px), screen and (max-height: 480px) and (min-width: 600px) { #nav a[aria-current="page"]::after { display: none; } }
+#nav .brand { color: #fff; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+#nav .brand::before { content: ""; width: 26px; height: 26px; border: 2px solid var(--gold); transform: rotate(45deg) scale(0.78); box-shadow: inset 0 0 0 4px var(--navy), inset 0 0 0 20px var(--gold); }
+#nav .brand span { color: var(--gold); font-weight: 600; }
+#nav .credit { color: #8592ad; }
+#bar { background: var(--navy); border-bottom: 0; }
+#bar input[type="search"] { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); color: #fff; }
+#bar input[type="search"]::placeholder { color: #8f9bb5; }
+#bar button.icon { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12); color: #fff; }
+#bar .button.primary { background: var(--gold); border-color: var(--gold); color: #0f1d36; font-weight: 600; }
+#main { background: var(--bg); border-radius: 14px 0 0 0; }
+@media screen and (max-width: 760px) { #main { border-radius: 14px 14px 0 0; } }
+.button, button { border-radius: 6px; }
+.panel, .tile, .tablewrap { border-radius: 10px; box-shadow: 0 1px 3px var(--shadow); }
+.tile { position: relative; }
+.tile::before { content: ""; position: absolute; left: 16px; top: 0; width: 28px; height: 3px; background: var(--gold); }
+.tile .value { font-weight: 700; }
+.intro { background: var(--raised); border: 1px solid var(--rule); border-left: 3px solid var(--gold); }
+th { background: var(--raised); color: var(--muted); font-size: 0.72rem; letter-spacing: 0.08em; }
+.chart .col i { background: light-dark(#1d3d7a, #e2bd6b); border-radius: 3px 3px 0 0; }
+.chart .col:last-child i { background: var(--gold); }
+.hbars .track i { background: light-dark(#1d3d7a, #e2bd6b); }
+.chips button[aria-pressed="true"] { background: var(--navy); color: #f1d999; border-color: var(--navy); }
+#nav .brand { flex-wrap: wrap; row-gap: 2px; line-height: 1.1; }
+#nav .brand span { flex-basis: 100%; padding-left: 36px; font-size: 0.72rem; letter-spacing: 0.2em; }
 
 /* ---- print: the invoice or a report, and nothing else ---- */
 @media print {

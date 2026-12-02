@@ -1,0 +1,46 @@
+/* 03 Geist – black and white, hairlines, monospace figures, black buttons. */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: light-dark(#fafafa, #000000);
+  --panel: light-dark(#ffffff, #0a0a0a);
+  --raised: light-dark(#f5f5f5, #141414);
+  --text: light-dark(#171717, #ededed);
+  --strong: light-dark(#000000, #ffffff);
+  --muted: light-dark(#666666, #a1a1a1);
+  --rule: light-dark(#ebebeb, #242424);
+  --accent: light-dark(#0068d6, #47a8ff);
+  --accent-soft: light-dark(#f0f6ff, #0b1a2e);
+  --on-accent: light-dark(#ffffff, #000000);
+  --good: light-dark(#107d32, #62c073);
+  --bad: light-dark(#d1242f, #ff6166);
+  --warn: light-dark(#a35200, #ffb224);
+  --shadow: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.8));
+}
+body { font-family: Geist, system-ui, sans-serif; font-size: 14px; }
+h1 { font-weight: 600; letter-spacing: -0.03em; font-size: 1.7rem; }
+h2 { font-weight: 600; letter-spacing: -0.01em; }
+.num, td.num, .tile .value, .chart .axis, .totals .num { font-family: "Geist Mono", ui-monospace, monospace; }
+.back { background: var(--panel); color: var(--muted); font-family: Geist, sans-serif; font-size: 0.8rem; }
+.back:visited { color: var(--muted); }
+#nav { background: var(--panel); }
+#nav a { border-radius: 6px; color: var(--muted); padding: 7px 12px; }
+#nav a:hover { color: var(--strong); }
+#nav a[aria-current="page"] { background: var(--raised); color: var(--strong); }
+#nav .brand { display: flex; align-items: center; gap: 10px; color: var(--strong); font-weight: 600; letter-spacing: -0.02em; }
+#nav .brand::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(from 200deg, #0068d6, #7928ca, #ff0080, #ffb224, #0068d6); }
+#nav .brand span { color: var(--muted); font-weight: 400; }
+.button.primary, button.primary { background: var(--strong); border-color: var(--strong); color: var(--panel); }
+.button, button { border-radius: 6px; }
+.panel, .tile, .tablewrap { border-radius: 8px; box-shadow: 0 1px 0 var(--shadow); }
+.tile .label { font-size: 0.8rem; }
+.tile .value { font-weight: 500; letter-spacing: -0.04em; font-size: clamp(1.3rem, 5.4vw, 1.9rem); }
+.intro { background: var(--panel); border: 1px solid var(--rule); }
+.intro strong { font-weight: 600; color: var(--strong); }
+th { background: var(--panel); font-family: "Geist Mono", monospace; font-weight: 500; font-size: 0.72rem; letter-spacing: 0.02em; }
+td.primary a { color: var(--strong); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.chart .col i { background: var(--strong); border-radius: 2px 2px 0 0; }
+.chart .col:hover i { background: var(--accent); filter: none; }
+.hbars .track i { background: var(--strong); }
+.pill { background: transparent; border: 1px solid currentColor; font-weight: 500; font-family: "Geist Mono", monospace; font-size: 0.72rem; }
+.chips button { border-radius: 6px; }
+.chips button[aria-pressed="true"] { background: var(--strong); color: var(--panel); border-color: var(--strong); }
