@@ -89,9 +89,11 @@
     // Key repeat, which a player can change in Settings. das is the delay
     // before a held key repeats, arr the time between repeats (0 jumps to
     // the wall), both in milliseconds; sdf is the soft drop, in rows a second.
-    // Shows, below the well, how often each special square has been dealt this
-    // game, against the odds above. Set false to hide it.
-    oddsPanel: true,
+    // A developer panel below the well: how often each special square has
+    // been dealt this game, against the odds above. The backtick key shows
+    // and hides it on a desktop; a touch screen never shows it. Set true to
+    // have it on when the page loads.
+    oddsPanel: false,
 
     keyRepeat: { das: 170, arr: 50, sdf: 20 },
 

@@ -315,6 +315,8 @@
       // Enter and Space press the focused button. A held key must not press it again.
       if ((e.code === 'Enter' || e.code === 'Space') && e.target && e.target.closest && e.target.closest('button, a[href]')) { if (e.repeat) e.preventDefault(); return; }
     }
+    // Backtick shows and hides the odds panel, unless a control uses it.
+    if (!a && e.code === 'Backquote' && !e.repeat) { oddsOn = !oddsOn; oddsAt = 0; updateOdds(performance.now()); return; }
     // The number keys bring that piece of the queue to the front.
     var num = !a && /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (num && game && !game.over && screen === null) { e.preventDefault(); if (!e.repeat) bump(+num[1]); return; }
@@ -945,6 +947,7 @@
   // The odds panel: for each kind of special square, its odds as set (1 in N),
   // the squares of it dealt so far, and the odds those make. Four times a second.
   var ODDS_KINDS = [[2, '×2'], [3, '×3'], [0, 'glass'], ['flood', 'flood'], ['deluge', 'deluge'], ['bomb', 'bomb'], ['rowbomb', 'rowbomb']], oddsAt = 0;
+  var oddsOn = !!C.oddsPanel;
   function oddsText() {
     var d = game.dealt, rows = ['kind      set 1 in  dealt  seen 1 in   (' + d.squares + ' squares dealt)'];
     ODDS_KINDS.forEach(function (k) {
@@ -955,7 +958,7 @@
     return rows.join('\n');
   }
   function updateOdds(now) {
-    var el = $('odds'), on = C.oddsPanel && game && game.dealt && game.mode !== 'tutorial' && screen === null;
+    var el = $('odds'), on = oddsOn && !compact() && game && game.dealt && game.mode !== 'tutorial' && screen === null;
     if (el.hidden === !!on) el.hidden = !on;
     if (on && now - oddsAt > 250) { oddsAt = now; el.textContent = oddsText(); }
   }
