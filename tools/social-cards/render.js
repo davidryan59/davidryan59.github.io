@@ -17,9 +17,8 @@
    Twitter header. */
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { capture } = require('./montage-candidates');
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch (e) { ({ chromium } = require('../tiling-video/node_modules/playwright-core')); }
+// Playwright's Chromium, or the installed Google Chrome where it is missing.
+const { launch } = require('./shoot');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'social');
@@ -103,9 +102,7 @@ async function stageTwo(browser, base, ids) {
     '. Other cards come from compose-render.js.');
   const server = await serve();
   const base = 'http://localhost:' + server.address().port;
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM || undefined,
-  });
+  const browser = await launch();
   try {
     await stageOne(browser, base, ids);
     await stageTwo(browser, base, ids);

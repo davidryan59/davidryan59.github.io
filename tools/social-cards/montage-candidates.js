@@ -12,9 +12,8 @@
    render.js calls capture() for the pictures the builder card's layout
    uses, into its own temporary folder. */
 const http = require('http'), fs = require('fs'), path = require('path');
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch (e) { ({ chromium } = require('../tiling-video/node_modules/playwright-core')); }
+// Playwright's Chromium, or the installed Google Chrome where it is missing.
+const { launch } = require('./shoot');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'renders', 'montage');
@@ -227,7 +226,7 @@ async function capture(only, out, strict) {
   }
   const server = await serve();
   const base = 'http://localhost:' + server.address().port;
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = await launch(['--use-gl=swiftshader', '--enable-unsafe-swiftshader']);
   try {
     for (const c of CANDIDATES) {
       if (only.length && !only.includes(c.id)) continue;
