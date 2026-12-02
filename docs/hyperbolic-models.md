@@ -25,7 +25,7 @@ library and no build step.
 - [x] Settings in the address after the `#`
 - [x] Light and dark themes; full-screen button
 - [x] `tools/screen-fit/check.js` passes at all six sizes with Goldberg GP(2,1), Tile type and Letter F (2026-11-20)
-- [x] Share card and thumbnail from `tools/hyperbolic/card.js`
+- [x] Share card, made as [share-cards.md](share-cards.md) describes, and thumbnail still from `tools/hyperbolic/thumb.js`
 - [x] A quick check on a real phone (2026-11-20)
 - [x] Run `tools/check-addresses/check.js` after the push (2026-11-20)
 

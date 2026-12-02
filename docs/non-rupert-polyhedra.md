@@ -119,10 +119,10 @@ Drag either view to turn the solid that is in play: the hole's solid before **Cu
 
 The builder page lists the explorer under Maths explorers. Its thumbnail is a canvas, `assets/nonrup-thumb.js`, that turns P11/20. [`tools/thumbnails/nonrup.js`](../tools/thumbnails/nonrup.js) writes that script with the solid's vertices and faces baked in, so the builder page never computes a hull. Rerun it if P11/20's vertices change. The thumbnail stops when it is off screen, and holds still for a visitor who prefers reduced motion.
 
-The share card, `social/nonrup.jpg`, comes from the real app. [`tools/non-rupert/card.js`](../tools/non-rupert/card.js) cuts P11/20's hole, pushes the copy until it jams, and captures the 3D view beside the title:
+The share card, `social/nonrup.jpg`, comes from the real app: `tools/social-cards/pictures.js` cuts P11/20's hole, pushes the copy until it jams, and captures the 3D view, as [share-cards.md](share-cards.md) describes:
 
 ```sh
-NODE_PATH=tools/tiling-video/node_modules node tools/non-rupert/card.js
+node tools/social-cards/pictures.js nonrup && node tools/social-cards/compose-render.js nonrup
 ```
 
 ## The paper
@@ -140,7 +140,7 @@ beside the first page of `papers/undecanope.pdf`. Redraw it after each new
 draft. It needs Poppler's `pdftoppm`:
 
 ```sh
-NODE_PATH=tools/tiling-video/node_modules node tools/papers/card.js undecanope
+node tools/social-cards/pictures.js undecanope-paper && node tools/social-cards/compose-render.js undecanope-paper
 ```
 
 The Pre-prints thumbnail, `assets/thumbs/undecanope.svg`, is a still drawn by

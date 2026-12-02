@@ -290,7 +290,6 @@ dropped one frame in 90.
 | `app/sieve/pitman.woff` | Pitman's two dozenal digits, for the text boxes |
 | `docs/sieve/original-prompt.md` | The prompt that started the app, word for word |
 | `redirects/sieve.html` | The short address, drbuild.uk/sieve |
-| `tools/sieve/card.js` | Draws `social/sieve.jpg`, the share card |
 | `tools/sieve/pitman-font.py` | Builds `app/sieve/pitman.woff` from DejaVu Sans Mono, with fontTools |
 | `tools/sieve/check-model.js` | Checks the rules in `model.js` against brute force, over random lists, widths and blocks, some near 10¹⁵. Run it after any change to `model.js` |
 | `tools/thumbnails/sieve.js` | Draws `assets/thumbs/sieve.svg`, the builder page's animated picture |
@@ -298,8 +297,10 @@ dropped one frame in 90.
 
 ## Share card and builder picture
 
+The share card is made as [share-cards.md](share-cards.md) describes.
+
 ```sh
-node tools/sieve/card.js
+node tools/social-cards/pictures.js sieve && node tools/social-cards/compose-render.js sieve
 node tools/thumbnails/sieve.js
 ```
 

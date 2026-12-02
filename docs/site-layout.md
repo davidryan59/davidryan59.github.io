@@ -143,7 +143,7 @@ list of drafts and the `og:` tags. Each draft lives at
 `papers/<name>.pdf` is a copy of the newest draft, so one address always
 gives the current version. To publish a new draft, add `draft-<n>.pdf`, copy
 it over `papers/<name>.pdf`, add a row to the page's table, and redraw the
-card with `tools/papers/card.js`. While a draft is still being finished, its
+card as [share-cards.md](share-cards.md) describes. While a draft is still being finished, its
 `draft-<n>.pdf` may be replaced; once the next draft is published it is
 frozen.
 

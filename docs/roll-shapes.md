@@ -33,7 +33,6 @@ settings live in the address.
 | `app/roll-shapes/app.js` | The page: settings, sliders, pens, play and saving |
 | `tools/roll-shapes/test.js` | The engine tests |
 | `tools/roll-shapes/browser-check.js` | Drives the page in headless Chromium |
-| `tools/roll-shapes/card.js` | Draws `social/roll-shapes.jpg` |
 | `tools/thumbnails/roll-shapes.js` | Draws the builder page's two animated thumbnails |
 
 `tools/roll-shapes/engine.js` and `make-examples.js` build the early examples page.

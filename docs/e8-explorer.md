@@ -124,8 +124,9 @@ octagonal projection, one neighbourhood, all 6,720 edges, Coxeter cycles and
 the Dynkin diagram. Its README gives the contact-sheet and film commands.
 
 The canonical page and the `drbuild.uk/e8` shortcut publish
-`social/e8.jpg` as a 1200 × 630 large sharing card. Run `node tools/e8/card.js`
-after a deliberate change to the default projection or the card design.
+`social/e8.jpg` as a 1200 × 630 large sharing card. Redraw it after a
+deliberate change to the default projection, as
+[share-cards.md](share-cards.md) describes.
 
 ## Sources and credit
 

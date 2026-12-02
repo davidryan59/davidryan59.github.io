@@ -811,9 +811,9 @@ in the address.
 
 **Builder page and sharing.** Run `node tools/thumbnails/traffic-sim.js`
 to bake the light and dark 120 px SVG thumbnails from the engine. The
-baked wave travels against the traffic and repeats every 10 s. With the
-app served locally on port 8123, run `node tools/traffic-sim/card.js`
-to capture the 1200 × 630 share card from WebGL.
+baked wave travels against the traffic and repeats every 10 s. The
+1200 × 630 share card is captured from WebGL as
+[share-cards.md](share-cards.md) describes.
 
 ## Speed
 

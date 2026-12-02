@@ -63,7 +63,7 @@ comes later. David's request is kept word for word in
 - [ ] David plays each mode again, and the speeds and special-square rates
       are tuned
 - [ ] Try it on a real phone and in Safari
-- [x] The share card, `social/pentrys.jpg`, drawn by `tools/pentrys/card.js`
+- [x] The share card, `social/pentrys.jpg`, made as [share-cards.md](share-cards.md) describes
 - [ ] Music, later
 - [ ] Install on a phone as an app, later
 
@@ -1062,7 +1062,6 @@ way. The page runs it from the display's frames.
 | `tools/pentrys/test.js` | The tests, in Node |
 | `tools/pentrys/sim.js` | The simulated player, in Node, with `bot.js` |
 | `tools/pentrys/perf.js` | Frame times, measured in headless Chromium |
-| `tools/pentrys/card.js` | Draws `social/pentrys.jpg`, the share card, with the game's own drawing |
 | `tools/pentrys/title.py` | Writes `title.js` from `Anton-Regular.ttf`, with fontTools |
 | `tools/pentrys/look.html`, `look.js`, `colours.html` | The still frame of the look and the colour sheet, with their pictures |
 

@@ -1,30 +1,20 @@
-/* Renders the site's social cards: the 1200 x 630 pictures that Twitter,
-   LinkedIn, WhatsApp and the like show when someone shares a page. Each
-   page's og:image names one of them, in social/.
+/* Renders the builder page's share card, social/builder.jpg, and David's
+   1500 x 500 Twitter profile header. Both are mosaics, laid out by
+   builder-layout.json and twitter-header-layout.json in the montage
+   designer. Every other share card is made by pictures.js, editor.html and
+   compose-render.js, as docs/share-cards.md describes.
 
-   Run from anywhere: node tools/social-cards/render.js [card ...]
-   With no arguments it renders the builder card only. Every other card is
-   made by pictures.js, editor.html and compose-render.js, as
-   docs/share-cards.md describes; the old cards below stay until they are
-   removed, and run only when named.
+   Run from anywhere: node tools/social-cards/render.js [builder | twitter-header]
+   With no arguments it renders the builder card. The Twitter header goes to
+   tools/social-cards/renders/twitter-header.jpg, for David to upload. It needs
+   Playwright and its Chromium, and a network connection: the builder card
+   shows the live Cross and Wing site.
 
-   node tools/social-cards/render.js twitter-header renders David's 1500 x 500
-   Twitter profile header from twitter-header-layout.json into
-   tools/social-cards/renders/twitter-header.jpg, for him to upload. It is not a
-   share card, so a run with no arguments leaves it out. It needs Playwright and its
-   Chromium (npm install playwright, then npx playwright install chromium),
-   and a network connection: the builder card shows the live Cross and Wing
-   site, and the audit cards read the five audited contracts' bytecode from a
-   public Ethereum RPC.
-
-   Stage 1 draws the pictures the cards are made from into a temporary
-   folder: the tiling tabs with their panels hidden, two patches built in
-   the Tiling Puzzle, the Merge Fractals part way through their animation,
-   the bytecode, and the builder card's pictures, which
-   montage-candidates.js captures for the tiles in builder-layout.json.
-   Stage 2 lays out each card in cards.html and saves a JPEG,
-   at the best quality that stays under 300 KB, since WhatsApp shows no
-   picture for anything larger. */
+   Stage 1 captures the mosaic's pictures with montage-candidates.js into a
+   temporary folder. Stage 2 lays out the mosaic in cards.html and saves a
+   JPEG at the best quality under the byte limit: 300 KB for the share card,
+   since WhatsApp shows no picture for anything larger, and 5 MB for the
+   Twitter header. */
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { capture } = require('./montage-candidates');
 let chromium;
@@ -36,43 +26,11 @@ const OUT = path.join(ROOT, 'social');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'social-cards-'));
 const MAX_BYTES = 300 * 1024;
 const CARDS = ['builder'];
-const OLD_CARDS = ['hat', 'spectre', 'hat-extended', 'krinkle', 'puzzle', 'merge-fractals', 'moving-mondrian',
-               'weth9', 'uniswap-v2', 'dai', 'permit2', 'cryptopunks', 'parfly', 'salary-loan', 'fractal'];
-// Cards drawn from their own words and diagram, with no picture from stage 1.
-const STANDALONE = ['parfly', 'salary-loan', 'fractal'];
 // Mosaics, each drawn from its layout file at that layout's size.
 const MONTAGES = { builder: 'builder-layout.json', 'twitter-header': 'twitter-header-layout.json' };
 // Pictures that are not share cards: where each goes, and its byte limit.
 // Twitter takes a header of up to 5 MB.
 const EXTRAS = { 'twitter-header': { dir: path.join(__dirname, 'renders'), maxBytes: 5 * 1024 * 1024 } };
-
-// The tiling views, as each tab's address bar holds them. The four tabs
-// with tile styles show Rich colours in Glow, each tile lit from its own
-// random point, as chosen on 2026-10-31.
-const TILINGS = {
-  hat: '/app/tiles/hat/#v=0,0,14,0,0,0&c=rich&t=30&s=glow,1,0',
-  spectre: '/app/tiles/spectre/#v=0,0,16,0&c=rich&e=curve&b=0.18&a=alt&p=waves%3A1&s=glow,1,0',
-  'hat-extended': '/app/tiles/hat-extended/#v=0,0,34,0,0,0&c=rich&t=30&e=jigsaw&ha=0.22&hb=0.22&a=S&p=neck%3A0.55&s=glow,1,0',
-  // The (3, 7, 22') tile. The centre of the fan sits right of the card's
-  // panel, so the swirl shows.
-  krinkle: '/app/tiles/krinkle/#v=-25,0,16,0&c=pastel&mk=3,7&t=2&o=1&a=fan&s=glow,1,0'
-};
-// The Tiling Puzzle's card shows a Hat patch and a Spectre patch, each built
-// by four presses of Fill a ring, so its rings show in their colours.
-const PUZZLES = { 'puzzle-hat': 'hat', 'puzzle-spectre': 'spectre' };
-// Merge Fractals animate: every few seconds the two diamonds break into
-// fractal shapes and back. Each is caught at a moment of seconds into its
-// animation where the shapes are clearest.
-const FRACTALS = { '1509': 17.5, '1904': 17.5, '2757': 11.5 };
-// The audited contracts. Uniswap V2's card uses the USDC/WETH pair.
-const CONTRACTS = {
-  weth9: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
-  'uniswap-v2': '0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc',
-  dai: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
-  permit2: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
-  cryptopunks: '0xb47e3cd837dDF8e4c57F05d70Ab865de6e193BBB'
-};
-const RPC = 'https://ethereum-rpc.publicnode.com';
 
 // A static server for the repo, with stage 1's pictures under /__cards/.
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
@@ -107,62 +65,6 @@ async function stageOne(browser, base, ids) {
     const missing = unique.filter(id => !got.some(m => m.id === id));
     if (missing.length) throw new Error('a layout names unknown pictures: ' + missing.join(', '));
   }
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
-  if (ids.some(id => id in TILINGS)) for (const [name, view] of Object.entries(TILINGS)) {
-    // WebGL sometimes loses its context on the first load and draws a blank
-    // page, which is under 50 KB. Draw again, up to three times.
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const page = await ctx.newPage();
-      await page.goto(base + view);
-      await page.addStyleTag({ content: '.card { display: none !important; }' });
-      await page.waitForTimeout(5000);
-      await page.screenshot({ path: path.join(TMP, name + '.png') });
-      await page.close();
-      if (fs.statSync(path.join(TMP, name + '.png')).size > 50 * 1024) break;
-    }
-    console.log('drew ' + name + '.png', Math.round(fs.statSync(path.join(TMP, name + '.png')).size / 1024) + ' KB');
-  }
-  await ctx.close();
-  if (ids.includes('puzzle')) {
-    const board = await browser.newContext({ viewport: { width: 600, height: 600 }, deviceScaleFactor: 2 });
-    for (const [name, piece] of Object.entries(PUZZLES)) {
-      const page = await board.newPage();
-      await page.goto(base + '/app/tiling-puzzle/#p=' + piece);
-      await page.waitForFunction(() => window.TilingPuzzle && window.TilingPuzzle.ready(), null, { timeout: 60000 });
-      for (let ring = 0; ring < 4; ring++) {
-        await page.click('#fill-ring');
-        await page.waitForFunction(() => !/Filling/.test(document.body.innerText), null, { timeout: 60000 });
-      }
-      await page.click('#home');
-      await page.addStyleTag({ content: '.card, .bar { display: none !important; }' });
-      await page.waitForTimeout(1000);
-      await page.screenshot({ path: path.join(TMP, name + '.png') });
-      await page.close();
-      console.log('drew ' + name + '.png');
-    }
-    await board.close();
-  }
-  // A run that asks only for tiling cards needs nothing from the network.
-  if (ids.every(id => id in TILINGS || id in MONTAGES || id === 'puzzle')) return;
-  const art = await browser.newContext({ viewport: { width: 400, height: 400 }, deviceScaleFactor: 2 });
-  for (const [id, t] of Object.entries(FRACTALS)) {
-    const page = await art.newPage();
-    await page.goto(base + '/merge-fractals/merge-fractal-' + id + '.svg');
-    await page.evaluate(t => { const svg = document.documentElement; svg.pauseAnimations(); svg.setCurrentTime(t); }, t);
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(TMP, 'merge-fractal-' + id + '.png'), omitBackground: true });
-    await page.close();
-  }
-  await art.close();
-  for (const [name, address] of Object.entries(CONTRACTS)) {
-    const res = await fetch(RPC, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getCode', params: [address, 'latest'] })
-    });
-    const code = (await res.json()).result;
-    if (!code || code.length < 100) throw new Error('no bytecode for ' + name);
-    fs.writeFileSync(path.join(TMP, name + '.txt'), code);
-  }
 }
 
 async function stageTwo(browser, base, ids) {
@@ -196,14 +98,16 @@ async function stageTwo(browser, base, ids) {
 
 (async () => {
   const ids = process.argv.slice(2).length ? process.argv.slice(2) : CARDS;
+  const unknown = ids.filter(id => !(id in MONTAGES));
+  if (unknown.length) throw new Error(unknown.join(', ') + ': render.js draws only ' + Object.keys(MONTAGES).join(' and ') +
+    '. Other cards come from compose-render.js.');
   const server = await serve();
   const base = 'http://localhost:' + server.address().port;
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM || undefined,
-    args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']
   });
   try {
-    if (ids.some(id => !STANDALONE.includes(id))) await stageOne(browser, base, ids);
+    await stageOne(browser, base, ids);
     await stageTwo(browser, base, ids);
   } finally {
     await browser.close();

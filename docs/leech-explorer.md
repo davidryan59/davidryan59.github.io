@@ -1615,11 +1615,12 @@ Safari are still to try.
   - They go in `app/leech/index.html` and `redirects/leech.html`.
   - The browser check then tests them, as E8's does.
 
-**As built, 2026-10-15.** `tools/leech/card.js` draws `social/leech.jpg`,
+**As built, 2026-10-15.** `tools/leech/card.js` drew `social/leech.jpg`,
 167 KB, from the real app with its controls hidden. It shows E8 inside Leech
 with the E8 edges on, panned right of the title and tagline, in the light
 theme. The app page and the short address carry the card tags, and the
-browser check tests them.
+browser check tests them. Since 2026-12-02 the card is made with every other
+card, as [share-cards.md](share-cards.md) describes.
 
 ## Phase 9: builder thumbnail
 

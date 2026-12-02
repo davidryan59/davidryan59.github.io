@@ -18,8 +18,8 @@ was set on 2026-12-02, with the Fractal Explorer card as the model.
 - [x] Editor with every card live: `tools/social-cards/editor.html`
 - [x] David set each card in the editor (2026-12-02); his settings are in `card-settings.js` and all 29 cards are in `social/`
 - [x] Short addresses `/hat`, `/spectre` and `/hat-extended` in `redirects/`
-- [ ] Redo the Parfly card's picture: David finds the road picture below standard (2026-12-02)
-- [ ] Remove the old per-card scripts (`tools/*/card.js` for e8, noble, leech, non-rupert, hyperbolic, roll-shapes, traffic-sim, papers, sieve, smash, pentrys, aperiodic-pairs, and `tools/fractal-video/card-dragon.html`), and every card but the builder mosaic from `cards.html` and `render.js`. Point each app's doc at this one
+- [ ] Redo the Parfly card's picture when the app is released: David finds the road picture below standard (2026-12-02)
+- [x] Old per-card scripts removed, and `cards.html` and `render.js` cut to the builder mosaic and the Twitter header (2026-12-02)
 
 ## The standard
 

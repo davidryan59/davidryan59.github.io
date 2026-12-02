@@ -72,8 +72,8 @@ address, `davidryan59.github.io`, redirects there.
   source elsewhere and copied here.
 - `social/` – the 1200 × 630 share cards that each page's `og:image` names.
   [docs/share-cards.md](docs/share-cards.md) sets the standard every card
-  follows. `node tools/social-cards/render.js` redraws many of them from the live pages; its
-  header says what it needs. The builder page's mosaic follows
+  follows and says how to draw, edit and render them. The builder page's
+  mosaic is drawn apart, by `node tools/social-cards/render.js`, and follows
   `tools/social-cards/builder-layout.json`. To change it, run
   `node tools/social-cards/montage-candidates.js`, open
   `tools/social-cards/montage-designer.html`, lay out the tiles, and paste

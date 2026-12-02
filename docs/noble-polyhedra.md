@@ -126,7 +126,8 @@ wire + vertex views. It also shows different palettes, lighting, textures,
 exploded faces and both infinite families. The renderer uses the same bundled
 model catalogue and per-pixel depth method as the explorer.
 
-`tools/noble/card.js` draws `social/noble.jpg` from the live explorer. Both
+`social/noble.jpg` is drawn from the live explorer, as
+[share-cards.md](share-cards.md) describes. Both
 the canonical page and the `drbuild.uk/noble` redirect publish that image as
 a 1200 × 630 large share card.
 

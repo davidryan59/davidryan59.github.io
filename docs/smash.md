@@ -461,13 +461,14 @@ Scene ids are listed at the end of `scenes.js`.
 | `app/smash/music/` | The tunes, one sequence file each |
 | `app/smash/smash.js` | The engine: devices, the view, input, the swing, contact with the device, and drawing |
 | `app/smash/game.js` | The rules: the title screen, both modes, the HUD, scoring, flying glass and keys, the left hand, self-hits, endings, high scores and the voice |
-| `tools/smash/card.js` | Draws `social/smash.jpg`, the share card |
 | `tools/thumbnails/smash.js` | Draws `assets/thumbs/smash.svg`, the builder page's animated picture, from the page's own damage model |
 
 ## Share card and builder picture
 
+The share card is made as [share-cards.md](share-cards.md) describes.
+
 ```sh
-node tools/smash/card.js
+node tools/social-cards/pictures.js smash && node tools/social-cards/compose-render.js smash
 ```
 
 It draws the card in the style of the site's other cards: one full-bleed
