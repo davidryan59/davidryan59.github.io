@@ -134,11 +134,27 @@
   }
   @media (hover: none) { kbd { display: none; } }
 
+  /* The first screen: the title, the toolbar and the board. The board takes
+     whatever height the title and toolbar leave, so the whole frame fits the
+     window at any size, and the rules start below it. The header and toolbar
+     leave room to scroll the page on a phone, where a drag on the board
+     moves the grid. */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 2.1rem);
+    height: calc(100svh - 2.1rem);
+    min-height: 24rem;
+  }
+  .app > header, .controls { flex: none; }
+
   /* The board and the bar under it are one frame, as an editor's window
-     and its status bar are. The board fills the width and most of the
-     window, and leaves room above it to scroll the page on a phone, where a
-     drag on the board moves the grid. */
+     and its status bar are. */
   .frame {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     border: 1px solid var(--rule);
     border-radius: 12px;
     overflow: hidden;
@@ -147,9 +163,10 @@
   }
   .stage {
     position: relative;
-    height: clamp(320px, calc(100vh - 17.5rem), 1000px);
-    height: clamp(320px, calc(100svh - 17.5rem), 1000px);
+    flex: 1 1 auto;
+    min-height: 10rem;
   }
+  .status { flex: none; }
   .stage canvas {
     display: block;
     width: 100%;
@@ -268,6 +285,49 @@
     .actions { margin-left: 0; }
     .controls { gap: 0.5rem 0.9rem; }
     .status { padding-left: 0.7rem; }
+    /* Narrower boxes, so the row width, Presets and Fit share one row. */
+    .stepper input { width: 6ch; }
+    #preset { width: 5.6rem; }
+  }
+  /* A phone's short screen has no room for the tagline. The line under the
+     board says what to do. */
+  @media (max-height: 700px) and (max-width: 640px) {
+    .tagline { display: none; }
+    h1 { margin-bottom: 0.5rem; }
+  }
+
+  /* A phone held sideways: the title and toolbar in a column on the left,
+     and the board the full height beside them. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    body {
+      max-width: none;
+      padding: 0.5rem calc(env(safe-area-inset-right, 0px) + 0.75rem) 3rem calc(env(safe-area-inset-left, 0px) + 0.75rem);
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 0.5rem 0.9rem;
+      height: calc(100vh - 1rem);
+      height: calc(100svh - 1rem);
+      min-height: 15rem;
+    }
+    .app > header { grid-column: 1; grid-row: 1; padding-right: 2.6rem; }
+    .back, .tagline { display: none; }
+    h1 { font-size: 1.15rem; margin: 0.35rem 0 0; }
+    .controls {
+      grid-column: 1;
+      grid-row: 2;
+      align-content: start;
+      gap: 0.5rem 0.7rem;
+      margin: 0;
+      overflow-y: auto;
+    }
+    .actions { margin-left: 0; }
+    .stepper input { width: 6ch; }
+    #preset { width: 5.6rem; }
+    .frame { grid-column: 2; grid-row: 1 / span 2; }
+    .theme-toggle { top: 0.5rem; right: auto; left: calc(env(safe-area-inset-left, 0px) + 0.75rem + 15.5rem); }
   }
   @media (prefers-reduced-motion: reduce) {
     .controls *, .zoom button, .chip, .swatch { transition: none; }
@@ -288,6 +348,7 @@
   </svg>
 </button>
 
+<div class="app">
 <header>
   <a class="back" href="../../index.html">← David Ryan's builder page</a>
   <h1>Sieve of Eratosthenes</h1>
@@ -340,6 +401,7 @@
       </span>
     </div>
   </div>
+</div>
 </div>
 <p id="say" class="visually-hidden" aria-live="polite"></p>
 <div id="chips" class="chips" hidden></div>

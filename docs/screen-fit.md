@@ -132,14 +132,16 @@ node tools/screen-fit/check.js <url> <play-area> [--start <selector>] [--control
 
 It flags a page that scrolls sideways, a play area partly off the screen, a
 play area under 70% of both the width and the height, and touch controls that
-are missing on a touch screen. It saves a screenshot of each size: look at
+are missing on a touch screen. It also flags a `--start` selector that matches
+nothing, since a game that never starts can hide its touch controls. It saves
+a screenshot of each size: look at
 them, since the checker cannot see inside a canvas. A world cut off inside
 its own canvas, as Sonic's was, shows only in the pictures.
 
 The four games as checked:
 
 ```sh
-node tools/screen-fit/check.js http://localhost:8000/app/pentrys/ '#board' --start '[data-mode="marathon"]' --controls '#pad button'
+node tools/screen-fit/check.js http://localhost:8000/app/pentrys/ '#board' --start '[data-mode="normal"]' --controls '#pad button'
 node tools/screen-fit/check.js http://localhost:8000/app/smash/ '#stage' --start '#play-anger'
 node tools/screen-fit/check.js https://pacman-dino-dash.netlify.app/ '#game' --start '#ov-buttons button' --controls '.pad button'
 node tools/screen-fit/check.js https://sonic-the-asteroids.netlify.app/ 'canvas#game' --controls '.touch button'

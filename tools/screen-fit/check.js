@@ -15,6 +15,7 @@
 
    For each size it prints how much of the window's width and height the play
    area takes, and flags these faults:
+     NO-START  the --start selector matched nothing, so the game never began
      OVERFLOW  the page is wider than the window, so it scrolls sideways
      OFFSCREEN part of the play area is outside the window
      SMALL     the play area takes under 70% of both the width and the height
@@ -60,16 +61,25 @@ function args() {
 }
 
 (async () => {
-  const opt = args(), browser = await chromium.launch(CHROME ? { executablePath: CHROME } : undefined);
+  // Silent: --mute-audio stops page sound, and the init script below stops
+  // speech, which macOS speaks outside the browser's own audio.
+  const launch = { args: ['--mute-audio'] };
+  if (CHROME) launch.executablePath = CHROME;
+  const opt = args(), browser = await chromium.launch(launch);
   let faults = 0;
   console.log('size'.padEnd(16) + 'play area'.padEnd(22) + 'width  height  faults');
   for (const s of SIZES) {
     const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, hasTouch: s.touch, isMobile: s.touch });
+    await ctx.addInitScript(() => {
+      if (window.speechSynthesis) window.speechSynthesis.speak = () => {};
+    });
     const page = await ctx.newPage();
     await page.goto(opt.url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
+    let started = true;
     if (opt.start) {
-      try { await page.click(opt.start); } catch (e) { console.error(s.id + ': could not click ' + opt.start); }
+      try { await page.click(opt.start, { timeout: 5000 }); }
+      catch (e) { started = false; console.error(s.id + ': could not click ' + opt.start); }
       await page.waitForTimeout(1500);
     }
     const m = await page.evaluate(({ area, controls }) => {
@@ -83,6 +93,7 @@ function args() {
       };
     }, { area: opt.area, controls: opt.controls });
     const f = [], a = m.area;
+    if (!started) f.push('NO-START');
     if (m.pageW > s.w + 1) f.push('OVERFLOW');
     if (!a) f.push('OFFSCREEN');
     else {
