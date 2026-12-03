@@ -20,7 +20,8 @@
      OFFSCREEN part of the play area is outside the window
      SMALL     the play area takes under 70% of both the width and the height
      NO-PAD    on a touch screen, the touch controls are missing or off screen
-   It exits with 1 if any size has a fault.
+   It exits with 1 if any size has a fault, and with 3 inside the Codex
+   sandbox, where Chrome cannot start: run it with elevated permission.
 
    It needs Playwright and its Chromium (npm install playwright, then
    npx playwright install chromium). Touch sizes run as a phone or tablet
@@ -61,6 +62,13 @@ function args() {
 }
 
 (async () => {
+  // Chrome aborts the moment it starts inside the Codex sandbox, and macOS
+  // then opens a crash report on the screen. Stop before Chrome starts.
+  if (process.env.CODEX_SANDBOX) {
+    console.error('Chrome cannot start inside the Codex sandbox; it aborts and macOS shows a crash report.\n'
+      + 'Run this same command again with elevated permission.');
+    process.exit(3);
+  }
   // Silent: --mute-audio stops page sound, and the init script below stops
   // speech, which macOS speaks outside the browser's own audio.
   const launch = { args: ['--mute-audio'] };
