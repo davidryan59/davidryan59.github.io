@@ -20,6 +20,7 @@ was set on 2026-12-02, with the Fractal Explorer card as the model.
 - [x] Short addresses `/hat`, `/spectre` and `/hat-extended` in `redirects/`
 - [x] Northwind card added in the Bridge theme: the words on Bridge navy, with the app's light home screen bleeding off the right edge. David chose it from six options (2026-12-02)
 - [x] Northwind card redrawn from the current app, with the app's own logo in place of the Georgia title: the gold diamond, NORTHWIND in white and TRADERS in gold. The app's sidebar is masked out behind the words (2026-12-08)
+- [x] Offer page card at `social/rebuild.jpg`: an old order spreadsheet behind the Northwind app, with the words on the site's dark ground (2026-12-08)
 - [ ] Redo the Parfly card's picture when the app is released: David finds the road picture below standard (2026-12-02)
 - [x] Old per-card scripts removed, and `cards.html` and `render.js` cut to the builder mosaic and the Twitter header (2026-12-02)
 

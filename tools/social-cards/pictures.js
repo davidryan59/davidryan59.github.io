@@ -847,6 +847,56 @@ CAPTURES.northwind = async () => {
   }
 };
 
+// The offer page: an old order spreadsheet, tilted at the back, with the
+// rebuilt Northwind app in front of it. The words sit on the dark left.
+CAPTURES.rebuild = async () => {
+  const app = await newPage({ w: 1280, h: 800, theme: 'light', scheme: 'light' });
+  await app.goto(base + '/app/northwind/');
+  await app.waitForFunction(() => document.querySelector('#main .page'));
+  await app.addStyleTag({ content: '.back { display: none !important; }' });
+  await app.evaluate(() => document.fonts.ready);
+  await app.waitForTimeout(300);
+  const src = 'data:image/png;base64,' + (await app.screenshot()).toString('base64');
+  await done(app);
+  const rows = [
+    ['11008', 'Ernst Handel', '02/12/2026', 'LATE!!', '4760.36'],
+    ['11019', 'Rancho grande', '07/12/2026', 'late', '79.17'],
+    ['11039', 'LINO-Delicateses', '15/12/2026', 'to ship', '3155.00'],
+    ['11040', 'Great Lakes Food', '16/12/2026', 'to ship', '1200.80'],
+    ['11045', 'Bottom-Dollar', '18/12/2026', 'to ship', '1309.50'],
+    ['11051', 'La maison d\'Asie', '20/12/2026', '??', '36.00'],
+    ['11054', 'Cactus Comidas', '21/12/2026', 'to ship', '305.00'],
+    ['11058', 'Blauer See', '22/12/2026', 'to ship', '858.00'],
+    ['', '', '', 'TOTAL', '=SUM(E2:E9)']
+  ];
+  const cells = rows.map((r, i) => '<tr><th>' + (i + 2) + '</th>' + r.map((c, j) =>
+    '<td' + (j === 4 ? ' class="n"' : '') + (c === 'LATE!!' || c === '??' ? ' class="hi"' : '') + '>' + c + '</td>').join('') + '</tr>').join('');
+  const page = await htmlPage('rebuild-scene', HEAD + `<style>
+  body { background: radial-gradient(ellipse 60% 85% at 18% 45%, #24242b 0%, #16161a 70%); }
+  #sheet { position: absolute; left: 560px; top: 46px; width: 600px; transform: rotate(-5deg); transform-origin: 0 0;
+           background: #fff; border-radius: 6px; overflow: hidden; filter: saturate(.7) brightness(.82);
+           box-shadow: 0 24px 60px rgba(0, 0, 0, .55); font: 13px/1 Arial, sans-serif; color: #222; }
+  #sheet .bar { background: #e9e9e9; border-bottom: 1px solid #c8c8c8; padding: 7px 10px; font-size: 12px; color: #555; }
+  #sheet table { border-collapse: collapse; width: 100%; }
+  #sheet th, #sheet td { border: 1px solid #d4d4d4; padding: 6px 7px; text-align: left; white-space: nowrap; }
+  #sheet th { background: #efefef; color: #777; font-weight: normal; text-align: center; width: 22px; }
+  #sheet thead th { width: auto; }
+  #sheet td.n { text-align: right; }
+  #sheet td.hi { background: #fff27a; font-weight: bold; }
+  #sheet .tabs { background: #e9e9e9; border-top: 1px solid #c8c8c8; padding: 6px 10px; font-size: 12px; color: #555; }
+  #sheet .tabs b { background: #fff; padding: 3px 10px; border: 1px solid #c8c8c8; border-top: 0; font-weight: normal; }
+  #app { position: absolute; left: 700px; top: 226px; width: 820px; border-radius: 14px;
+         box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 34px 80px rgba(0, 0, 0, .65), 0 4px 14px rgba(0, 0, 0, .45); }
+</style></head><body>
+<div id="sheet"><div class="bar">orders.xlsx</div><table><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+<tr><th>1</th><td><b>Order</b></td><td><b>Customer</b></td><td><b>Required</b></td><td><b>Status</b></td><td class="n"><b>Total</b></td></tr></thead>
+<tbody>${cells}</tbody></table><div class="tabs"><b>Orders_v3_FINAL</b> &nbsp; Customers &nbsp; Sheet3</div></div>
+<img id="app" src="${src}"><script>
+  var im = document.getElementById('app'); (im.complete ? Promise.resolve() : new Promise(function (r) { im.onload = r; })).then(function () { document.body.dataset.ready = '1'; });</script></body></html>`);
+  await scene(page, 'rebuild', 'before-after');
+  await done(page);
+};
+
 /* --------------------------------------------------------------- papers */
 
 const PAPERS = { 'undecanope-paper': 'undecanope', 'polygonal-spectre-paper': 'polygonal-spectre', 'monotile-clusters-paper': 'monotile-clusters' };
