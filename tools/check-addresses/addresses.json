@@ -63,7 +63,9 @@
     { "path": "/app/sieve/", "title": "Sieve of Eratosthenes", "direct": true },
     { "path": "/app/pentrys/", "title": "Pentrys", "direct": true },
     { "path": "/app/roll-shapes/", "title": "Rolling Shapes", "direct": true },
-    { "path": "/app/parfly/", "title": "Parfly – record a journey by GPS", "direct": true }
+    { "path": "/app/parfly/", "title": "Parfly – record a journey by GPS", "direct": true },
+    { "path": "/app/northwind/", "title": "Northwind, rebuilt – an Access database as a web app", "direct": true },
+    { "path": "/northwind/", "title": "Northwind, rebuilt – an Access database as a web app", "stub": "/app/northwind/" }
   ],
   "files": [
     "/favicon.svg",
@@ -90,6 +92,7 @@
     "/social/noble.jpg",
     "/social/roll-shapes.jpg",
     "/social/nonrup.jpg",
+    "/social/northwind.jpg",
     "/social/parfly.jpg",
     "/social/polygonal-spectre-paper.jpg",
     "/social/puzzle.jpg",

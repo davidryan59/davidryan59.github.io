@@ -30,7 +30,7 @@ browser, so it needs no server and no account.
 - [x] Share card `social/northwind.jpg`, and `og:image` in `index.html` and the short address (2026-12-02)
 - [x] Entry in `docs/inventory.md` and on the builder page, with light and dark static square thumbnails (2026-11-18; prepared locally)
 - [x] Top-left link to the builder page in all three layouts; the bottom-left credit stays (2026-11-18)
-- [ ] Address in `tools/check-addresses/addresses.json`, and in `docs/site-layout.md`
+- [x] Address in `tools/check-addresses/addresses.json`, and in `docs/site-layout.md` (2026-12-08)
 - [x] Short address `redirects/northwind.html` (2026-12-02)
 - [x] Entry in the root `README.md` (2026-11-18)
 
@@ -104,6 +104,16 @@ Bridge section.
 | `tools/northwind/check-ui.js` | Checks the new flows in both themes at six sizes; writes screenshots and an invoice PDF to `renders/` |
 
 No libraries and no build step, as with every app in this repo.
+
+**Loading and errors.** `index.html` shows "Loading the sample data…" until the
+first screen draws, and a message if JavaScript is off. If one of the app's
+own scripts fails to load or start, that text becomes a request to reload. A
+screen that throws shows "Something went wrong" with a link to About, where
+"Reset the sample data" clears any stored change that caused it. Stored changes that
+the model cannot lay over the seed are dropped at start, so a bad save never
+locks a visitor out. A browser
+that refuses `localStorage` still works, and About says the changes last
+only until the page closes.
 
 ## How it works
 

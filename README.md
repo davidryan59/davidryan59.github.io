@@ -121,6 +121,8 @@ there first, then render it into `index.html`.
 
 ## Docs
 
+- [docs/development.md](docs/development.md) – how to run, check and deploy the site, and the decisions behind it
+- [docs/northwind.md](docs/northwind.md) – Northwind, the Access sample rebuilt as a web app
 - [docs/fractal-explorer.md](docs/fractal-explorer.md) – rule editing, affine maps, linked dimensions, hulls and overlap
 - [docs/site-layout.md](docs/site-layout.md) – how the site is filed, and the addresses that must keep working
 - [docs/e8-explorer.md](docs/e8-explorer.md) – the E8 roots, projection model, direct manipulation and structural views

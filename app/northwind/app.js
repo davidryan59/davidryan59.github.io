@@ -13,7 +13,8 @@
     catch (e) { return null; }
   }
 
-  var M = NorthwindModel.create(NORTHWIND_SEED, { today: localToday(), storage: safeStorage() });
+  var storageOK = !!safeStorage();
+  var M = NorthwindModel.create(NORTHWIND_SEED, { today: localToday(), storage: storageOK ? localStorage : null });
   var main = $('#main'), tip = $('#tip');
   var actions = {};        // the current screen's click handlers, by data-action name
   var listState = {};      // search, filter and sort of each list, kept while the page is open
@@ -865,6 +866,7 @@
       '<div class="panel"><h2>The sample data</h2><p>The data is Microsoft’s Northwind sample, copyright Microsoft Corporation, used under the ' +
       '<a href="NOTICE.txt">MIT licence</a>. Two things differ from the source. Every order date is moved forward by a whole number of weeks, ' +
       'so the newest order always falls in the past week. The pictures and the staff’s home details are left out.</p>' +
+      (storageOK ? '' : '<p>This browser does not allow saved changes, so your changes last only until you close or reload the page.</p>') +
       '<p>' + (n ? 'You have changed ' + n + ' record' + (n === 1 ? '' : 's') + ' in this browser.' : 'You have changed nothing yet.') + '</p>' +
       '<div class="actions"><button type="button" data-action="reset"' + (n ? '' : ' disabled') + '>Reset the sample data</button></div></div></div>');
     actions.reset = function () {
@@ -898,8 +900,15 @@
     for (var i = 0; i < ROUTES.length; i++) {
       var m = path.match(ROUTES[i][0]);
       if (m) {
-        for (var j = 1; j < m.length; j++) m[j] = decodeURIComponent(m[j]);
-        return ROUTES[i][1](m, query);
+        try {
+          for (var j = 1; j < m.length; j++) m[j] = decodeURIComponent(m[j]);
+          return ROUTES[i][1](m, query);
+        } catch (e) {
+          if (window.console) console.error(e);
+          return show('home', 'Something went wrong', head('Something went wrong') + '<div class="panel"><p>This screen could not open. ' +
+            'If you have changed records, resetting the sample data on the About screen may fix it.</p>' +
+            '<a class="button" href="#/about">About this rebuild</a></div>');
+        }
       }
     }
     missing('home', 'Home', 'That page');

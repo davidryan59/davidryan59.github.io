@@ -23,7 +23,15 @@
 <script>Theme.initTheme();</script>
 <link rel="stylesheet" href="style.css">
 <script data-goatcounter="https://drbuild.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+        async src="../../assets/count.js"></script>
+<script>
+  // If the app's own scripts fail to load or to start, say so in place of the loading text.
+  window.addEventListener('error', function (e) {
+    var main = document.getElementById('main'), src = e.target && e.target.src;
+    if (!main || !main.querySelector('.loading') || (src && !/\/northwind\/(data|model|app)\.js/.test(src))) return;
+    main.innerHTML = '<div class="empty">The app could not start. Check your connection and reload the page.</div>';
+  }, true);
+</script>
 </head>
 <body>
 <div id="app">
@@ -52,7 +60,7 @@
     <button type="button" class="icon" id="fullscreen" title="Full screen" aria-label="Full screen" hidden>⛶</button>
   </header>
 
-  <main id="main" tabindex="-1"></main>
+  <main id="main" tabindex="-1"><div class="empty loading">Loading the sample data…</div><noscript><div class="empty">This app needs JavaScript. Turn it on and reload the page.</div></noscript></main>
 </div>
 <div id="tip" class="tip" hidden></div>
 

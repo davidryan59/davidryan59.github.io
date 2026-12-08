@@ -13,7 +13,7 @@ addresses other people hold, and how a redirect keeps an old address alive.
 ```
 index.html                       the builder page
 app/<name>/                      one folder for each app a visitor can run
-    fractal/  e8/  hyperbolic/  leech/  noble/  nonrup/  tiles/  tiling-puzzle/  aperiodic-pairs/  smash/  sieve/  pentrys/  roll-shapes/  parfly/
+    fractal/  e8/  hyperbolic/  leech/  noble/  nonrup/  tiles/  tiling-puzzle/  aperiodic-pairs/  smash/  sieve/  pentrys/  roll-shapes/  parfly/  northwind/
 assets/                          files the pages share
     site.css                     the document pages: audits, guides, gallery, Smash Screen, sieve, Pentrys, 404
     theme.js                     the light and dark switch every page with a toggle shares
@@ -85,8 +85,9 @@ favicon.svg  favicon-32.png  apple-touch-icon.png   browsers look for these at t
 | `/sieve` | A short address to share | `redirects/sieve.html` |
 | `/pentrys` | A short address to share | `redirects/pentrys.html` |
 | `/roll-shapes` | A short address to share | `redirects/roll-shapes.html` |
+| `/northwind/` | The short address in partner emails and warm messages | `redirects/northwind.html` |
 | `/social/*.jpg` | Share cards that social sites have cached. An image cannot redirect, so these stay put | `social/` |
-| `/app/fractal/`, `/app/e8/`, `/app/hyperbolic/`, `/app/leech/`, `/app/noble/`, `/app/nonrup/`, `/app/tiles/`, `/app/tiles/hat/`, `/app/tiles/spectre/`, `/app/tiles/hat-extended/`, `/app/tiles/krinkle/`, `/app/tiling-puzzle/`, `/app/aperiodic-pairs/`, `/app/smash/`, `/app/sieve/`, `/app/pentrys/`, `/app/roll-shapes/`, `/app/parfly/` | The real addresses of the apps. Apple's listing for Parfly takes `/app/parfly/` as its support address | `app/` |
+| `/app/fractal/`, `/app/e8/`, `/app/hyperbolic/`, `/app/leech/`, `/app/noble/`, `/app/nonrup/`, `/app/tiles/`, `/app/tiles/hat/`, `/app/tiles/spectre/`, `/app/tiles/hat-extended/`, `/app/tiles/krinkle/`, `/app/tiling-puzzle/`, `/app/aperiodic-pairs/`, `/app/smash/`, `/app/sieve/`, `/app/pentrys/`, `/app/roll-shapes/`, `/app/parfly/`, `/app/northwind/` | The real addresses of the apps. Apple's listing for Parfly takes `/app/parfly/` as its support address | `app/` |
 
 `tools/check-addresses/addresses.json` holds this list in a form the checker
 reads. Add an address there when you publish one.

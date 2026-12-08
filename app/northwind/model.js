@@ -100,7 +100,15 @@
       write();
     }
 
-    read(); load();
+    read();
+    // Saved changes that cannot be laid over the seed would stop the app on
+    // every visit, so drop them and start from the sample data.
+    try { load(); }
+    catch (e) {
+      changes = { rows: { orders: {}, customers: {}, products: {} }, lines: {} };
+      if (storage) { try { storage.removeItem(KEY); } catch (e2) {} }
+      load();
+    }
 
     /* ---- reading ---- */
     function all(name) { return Array.from(db[name].values()); }
