@@ -19,6 +19,7 @@ was set on 2026-12-02, with the Fractal Explorer card as the model.
 - [x] David set each card in the editor (2026-12-02); his settings are in `card-settings.js` and all 29 cards are in `social/`
 - [x] Short addresses `/hat`, `/spectre` and `/hat-extended` in `redirects/`
 - [x] Northwind card added in the Bridge theme: the words on Bridge navy, with the app's light home screen bleeding off the right edge. David chose it from six options (2026-12-02)
+- [x] Northwind card redrawn from the current app, with the app's own logo in place of the Georgia title: the gold diamond, NORTHWIND in white and TRADERS in gold. The app's sidebar is masked out behind the words (2026-12-08)
 - [ ] Redo the Parfly card's picture when the app is released: David finds the road picture below standard (2026-12-02)
 - [x] Old per-card scripts removed, and `cards.html` and `render.js` cut to the builder mosaic and the Twitter header (2026-12-02)
 
@@ -73,7 +74,7 @@ editor shows exactly what ships. Its header describes every setting.
 `shoot.js` holds the server, the browser launch and the JPEG saving; it uses
 Playwright's Chromium, or the installed Google Chrome where that is missing.
 
-Branded names: Pentrys and Smash Screen show their own logos in place of the
+Branded names: Pentrys, Smash Screen and Northwind show their own logos in place of the
 Georgia title. Every other card uses the Georgia title.
 
 The builder mosaic is still drawn by `node tools/social-cards/render.js builder`.

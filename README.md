@@ -59,6 +59,10 @@ address, `davidryan59.github.io`, redirects there.
 - `merge-fractals/`, `moving-mondrian/` – mint pages for the two NFT
   collections, both still mintable onchain, each with its own artwork. See
   [docs/mint-pages.md](docs/mint-pages.md).
+- `rebuild/` – the offer page for rebuilding an old FileMaker, Access or
+  Excel system as a web app: the offer, how it works, Northwind, a
+  testimonial and the booking link. It carries no prices: the price comes
+  after a call.
 - `guides/` – written guides, one folder each. `guides/salary-loan/` explains how to
   save a salary as crypto and borrow stablecoins against it on Aave.
 - `audits/` – five security audits: WETH9, Uniswap V2, DAI, Permit2 and

@@ -784,6 +784,20 @@ CAPTURES.parfly = async () => {
 // The app's home screen in its Bridge theme, as a window with rounded
 // corners and a shadow: one in light mode and one in dark.
 CAPTURES.northwind = async () => {
+  // The app's branded name, drawn as the sidebar draws it at four times its
+  // size: the gold diamond, NORTHWIND in white and TRADERS in gold below.
+  // The ring inside the diamond is the light theme's navy, the card's own.
+  const brand = await htmlPage('northwind-logo', HEAD + `<style>
+  @font-face { font-family: "Red Hat Display"; font-weight: 500 800; src: url(/app/northwind/fonts/red-hat-display.woff2) format("woff2"); }
+  #logo { position: absolute; left: 0; top: 0; padding: 12px 16px 12px 12px; display: grid; grid-template-columns: 104px auto;
+          align-items: center; column-gap: 40px; row-gap: 8px; line-height: 1.1; white-space: nowrap;
+          font: 800 64px "Red Hat Display", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+  #logo i { width: 104px; height: 104px; box-sizing: border-box; border: 8px solid #c9a24c;
+            transform: rotate(45deg) scale(0.78); box-shadow: inset 0 0 0 16px #0f1d36, inset 0 0 0 80px #c9a24c; }
+  #logo span { grid-column: 2; color: #c9a24c; font-weight: 600; font-size: 46px; letter-spacing: 0.2em; }
+</style></head><body><div id="logo"><i></i><b style="font-weight: inherit">Northwind</b><span>Traders</span></div><script>document.fonts.load('800 64px "Red Hat Display"').then(function () { return document.fonts.ready; }).then(function () { document.body.dataset.ready = '1'; });</script></body></html>`);
+  await object(brand, '#logo', 'northwind', 'logo', 'logo');
+  await done(brand);
   for (const theme of ['light', 'dark']) {
     const app = await newPage({ w: 1100, h: 720, theme, scheme: theme });
     await app.goto(base + '/app/northwind/');
@@ -817,13 +831,14 @@ CAPTURES.northwind = async () => {
     await scene(fill, 'northwind', 'screen-' + theme);
     await done(fill);
     // The screen bleeding off the right edge of a Bridge-navy card, fading
-    // into the navy where the words sit.
+    // into the navy where the words sit. The mask hides the app's sidebar,
+    // so its logo and menu never show behind the card's own words.
     const navy = theme === 'light' ? '#0f1d36' : '#060b15';
     const bleed = await htmlPage('northwind-bleed-' + theme, HEAD + `<style>
   body { background: radial-gradient(ellipse 60% 80% at 20% 45%, ${theme === 'light' ? '#16284a' : '#0c1426'} 0%, ${navy} 70%); }
   img { position: absolute; left: 430px; top: 56px; width: 1100px; border-radius: 16px 0 0 0;
-        -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 90px, #000 220px);
-        mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 90px, #000 220px);
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 165px, rgba(0, 0, 0, .55) 230px, #000 320px);
+        mask-image: linear-gradient(90deg, transparent 0, transparent 165px, rgba(0, 0, 0, .55) 230px, #000 320px);
         box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
 </style></head><body><img src="${full}"><script>
   var im = document.querySelector('img'); (im.complete ? Promise.resolve() : new Promise(function (r) { im.onload = r; })).then(function () { document.body.dataset.ready = '1'; });</script></body></html>`);

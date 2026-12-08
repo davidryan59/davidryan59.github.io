@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your old database, rebuilt as a web app – David Ryan</title>
+<meta name="description" content="I rebuild the Excel, Access or FileMaker system your firm runs on as a web app you own, for a fixed price. The quote is free.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://drbuild.uk/rebuild/">
+<link rel="canonical" href="https://drbuild.uk/rebuild/">
+<meta property="og:title" content="Your old database, rebuilt as a web app">
+<meta property="og:description" content="The Excel, Access or FileMaker system your firm runs on, rebuilt as a web app you own, for a fixed price.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:creator" content="@davidryan59">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  /* The first screen: the offer and the two buttons. It fills
+     most of the window, so the offer is the first thing a visitor sees at
+     every size. tools/screen-fit/check.js measures it. */
+  .first-screen {
+    min-height: 75vh;
+    min-height: 75svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .first-screen h1 { font-size: clamp(1.9rem, 1rem + 2.4vw, 3rem); margin-bottom: var(--gap-item); }
+  .lead { font-size: 1.1rem; color: var(--h3); margin-bottom: var(--gap-para); }
+
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 var(--gap-para); }
+  .button {
+    display: inline-block;
+    padding: 0.7rem 1.2rem;
+    border: 1px solid var(--link);
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .button, .button:visited { color: var(--link); }
+  .button.primary, .button.primary:visited { background: var(--link); color: var(--bg); }
+  .button:hover { border-color: var(--h1); }
+  .button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+  .steps > li { margin-bottom: var(--gap-para); }
+  .steps h3 { margin: 0 0 var(--gap-tight); }
+  .steps p { margin-bottom: 0; }
+
+  .shot { display: block; margin: 0 0 var(--gap-item); }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; }
+  /* The picture shows in the first screen wherever the window is tall
+     enough to hold it with the buttons, and in the Northwind section
+     everywhere else, so a visitor sees it once. */
+  .first-screen .shot { display: none; margin: var(--gap-tight) 0 0; }
+  @media (min-height: 760px) and (min-width: 700px) {
+    .first-screen .shot { display: block; }
+    #northwind + .shot { display: none; }
+  }
+
+  .testimonial { margin: 0 0 var(--gap-para); padding: var(--gap-item) 1.25rem; background: var(--panel); border-left: 3px solid var(--rule); border-radius: 4px; }
+  .testimonial footer { color: var(--muted); }
+
+  .about { display: flex; gap: 1.25rem; align-items: center; }
+  .about img { flex: none; width: 96px; height: 96px; border-radius: 50%; }
+  .about p { margin-bottom: 0; }
+
+  .page-foot { margin-top: var(--gap-section); font-size: 0.9rem; color: var(--muted); }
+
+  /* A phone held sideways leaves about 340 px of height. The first screen
+     then drops its spare space, so the offer and both buttons still show. */
+  @media (max-height: 500px) {
+    body { padding-top: 0.75rem; }
+    .back { margin-bottom: var(--gap-tight); }
+    .first-screen { min-height: 0; }
+    .first-screen h1 { font-size: 1.5rem; margin-bottom: var(--gap-tight); }
+    .lead { font-size: 1rem; line-height: 1.5; margin-bottom: var(--gap-item); }
+    .button { padding: 0.5rem 1rem; }
+  }
+  @media (max-width: 480px) {
+    .button { width: 100%; text-align: center; }
+    .about img { width: 72px; height: 72px; }
+  }
+</style>
+<script src="../assets/theme.js"></script>
+<script>Theme.initTheme();</script>
+<script data-goatcounter="https://drbuild.goatcounter.com/count"
+        async src="../assets/count.js"></script>
+</head>
+<body>
+
+<button class="theme-toggle" type="button" hidden>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.1"/>
+    <path d="M12 2.7v2.1M12 19.2v2.1M21.3 12h-2.1M4.8 12H2.7M18.6 5.4 17.1 6.9M6.9 17.1l-1.5 1.5M18.6 18.6l-1.5-1.5M6.9 6.9 5.4 5.4"/>
+  </svg>
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.4 14.5A8.6 8.6 0 0 1 9.5 3.6a8.6 8.6 0 1 0 10.9 10.9z"/>
+  </svg>
+</button>
+
+<a class="back" href="../index.html">← David Ryan's builder page</a>
+
+<header class="first-screen">
+  <h1>Your old database, rebuilt as a web app you own</h1>
+  <p class="lead">I rebuild the Excel, Access or FileMaker system your firm runs on as a web app, for a fixed price. It works on a phone, and it needs no licence for each user. Free quote.</p>
+  <p class="buttons">
+    <a class="button primary" target="_blank" rel="noopener" href="https://calendar.app.google/EzC6ufqLzPaB8DX9A">Book a free 20-minute call</a>
+    <a class="button" href="../app/northwind/index.html">Try Northwind, an Access database rebuilt</a>
+  </p>
+  <a class="shot" href="../app/northwind/index.html" tabindex="-1" aria-hidden="true"><img src="../social/northwind.jpg" width="1200" height="630" alt=""></a>
+</header>
+
+<h2 id="offer">The offer</h2>
+<p>Old systems outlive the person who built them. Nobody else dares change them, so the firm works around them. I can read any old system, explain what it does in plain words, and rebuild it safely.</p>
+<p>We look at the old system's structure together, with no business records in it, and I send back a written plan and the price. I move your data across with the old system kept as a fallback, so the move is safe. After go-live you can host the app yourselves, or I can host and look after it for a monthly fee.</p>
+
+<h2 id="how-it-works">How it works</h2>
+<ol class="steps">
+  <li>
+    <h3>A 20-minute call</h3>
+    <p>Bring the director and the person who uses the system most. You show me the old system on a screen share, and we follow one real job through it. At the end I tell you what I found, and we agree the next step.</p>
+  </li>
+  <li>
+    <h3>You send the structure</h3>
+    <p>A copy of the spreadsheet or database with the records taken out. It keeps the sheets, tables, forms and reports, and none of your business data. I show you how to make it.</p>
+  </li>
+  <li>
+    <h3>A written plan and a fixed price</h3>
+    <p>The plan shows how your records fit together, which of the tools you pay for now the new app replaces, and how we switch over. The price is fixed before any work starts.</p>
+  </li>
+  <li>
+    <h3>The move, made safe</h3>
+    <p>I build against made-up records until you sign the app off. We rehearse the data move and check the totals together, then run both systems side by side. Your old system stays untouched for 30 days as the way back.</p>
+  </li>
+</ol>
+
+<h2 id="northwind">Northwind, rebuilt</h2>
+<a class="shot" href="../app/northwind/index.html"><img src="../social/northwind.jpg" width="1200" height="630" alt="Northwind Traders rebuilt as a web app: sales by month, orders to ship and stock to reorder" loading="lazy"></a>
+<p>Northwind Traders is the sample database that shipped with Microsoft Access. I rebuilt it as a web app for computers, tablets and phones. Explore 830 orders, manage customers and products, create an order, print an invoice or download a sales report. Changes stay in your browser, so you can try it without an account.</p>
+<p><a href="../app/northwind/index.html">Open Northwind</a></p>
+
+<h2 id="cross-and-wing">Cross and Wing, built from nothing</h2>
+<p>I built <a target="_blank" rel="noopener" href="https://crossandwing.com">crossandwing.com</a>, a Christian publisher's bookstore and reader app, with a publisher dashboard behind it.</p>
+<blockquote class="testimonial">
+  <p>Behind the scenes, David built a comprehensive publisher dashboard where I can track readers, orders, sales, and monthly statements. The system also calculates what each author and publishing partner is owed, making the business side of publishing significantly easier to manage.</p>
+  <p>What I appreciate most about David is that he doesn't just write code and hand over a finished product. He takes the time to explain technical decisions in plain English, listens to what I need, and turns ideas into working solutions, often within just a few days.</p>
+  <footer>– Michael Wagner, founder, Cross and Wing. <a href="../testimonials/index.html#cross-and-wing">Read his full testimonial</a></footer>
+</blockquote>
+
+<h2 id="it-support-firms">For IT support firms</h2>
+<p>If a client of yours runs on one big spreadsheet or an old database, send them to me. You keep the client and the support contract.</p>
+<ul>
+  <li>A named person for any question about an old spreadsheet or database</li>
+  <li>A free written plan and fixed price for your client, with your name on the covering note if you want</li>
+  <li>10% of the rebuild price, paid when the client pays</li>
+  <li>You host the new app, or I do</li>
+  <li>On request, I build under your name</li>
+</ul>
+
+<h2 id="about">About me</h2>
+<div class="about">
+  <p>I'm David Ryan. I've been a software developer for over 14 years. I've built hundreds of Excel spreadsheets, and business database systems in FileMaker and Salesforce, and now I build with open tools and AI. The new tools make a rebuild much faster: it takes me weeks to do what took a team months before.</p>
+  <img src="../assets/david-headshot.jpg" width="120" height="120" alt="David Ryan">
+</div>
+
+<h2 id="book">Book a call</h2>
+<p>Pick a time for a free 20-minute video call on Google Meet. Bring the director and the person who uses the system most.</p>
+<p class="buttons">
+  <a class="button primary" target="_blank" rel="noopener" href="https://calendar.app.google/EzC6ufqLzPaB8DX9A">Book a free 20-minute call</a>
+</p>
+<p>Or email <a href="mailto:david@drbuild.uk">david@drbuild.uk</a>, with the system's structure attached if you have it.</p>
+
+<p class="page-foot">David Ryan, trading as drbuild.uk. <a href="../privacy/index.html">Privacy</a></p>
+
+<script>Theme.wireThemeToggle();</script>
+
+</body>
+</html>

@@ -65,6 +65,7 @@ favicon.svg  favicon-32.png  apple-touch-icon.png   browsers look for these at t
 | `/merge-fractals/` | Links to the mint page | `merge-fractals/index.html` |
 | `/audits/weth9/`, `/audits/uniswap-v2/`, `/audits/dai/`, `/audits/permit2/`, `/audits/cryptopunks/` | Posts and CVs that cite an audit | `audits/<name>/index.html` |
 | `/guides/salary-loan/` | Posts that link the guide | `guides/salary-loan/index.html` |
+| `/rebuild/` | The offer page for database rebuilds. Email signatures and partner emails link it | `rebuild/index.html` |
 | `/papers/polygonal-spectre.pdf`, `/papers/undecanope.pdf`, `/papers/monotile-clusters.pdf` | Posts about each paper. Always the newest draft | `papers/` |
 | `/papers/polygonal-spectre/`, `/papers/undecanope/`, `/papers/monotile-clusters/`, `/papers/rid-nopert-audit/` | The paper and audit pages. Share these | `papers/<name>/index.html` |
 | `/papers/<name>/draft-<n>.pdf` | Each draft, kept as it was published | `papers/<name>/` |
